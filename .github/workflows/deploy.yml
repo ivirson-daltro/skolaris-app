@@ -29,14 +29,15 @@ jobs:
         run: npm ci
 
       # Troca os marcadores __NOME__ do environment.production.ts pelas variáveis
-      # do environment "production" (Settings → Environments → production → Variables).
+      # do GitHub (Settings → Secrets and variables → Actions, ou o environment "production").
       # Tudo aqui acaba no bundle do navegador, então nada disso é segredo.
       - name: Gerar environment de produção
         env:
-          API_URL: ${{ vars.API_URL }}
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
-          WHATSAPP_SUPPORT_NUMBER: ${{ vars.WHATSAPP_SUPPORT_NUMBER }}
+          # Aceita tanto Variables quanto Secrets (do repositório ou do environment).
+          API_URL: ${{ vars.API_URL || secrets.API_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL || secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY || secrets.SUPABASE_PUBLISHABLE_KEY }}
+          WHATSAPP_SUPPORT_NUMBER: ${{ vars.WHATSAPP_SUPPORT_NUMBER || secrets.WHATSAPP_SUPPORT_NUMBER }}
         run: |
           node -e '
             const fs = require("fs");
