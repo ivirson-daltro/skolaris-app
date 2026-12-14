@@ -28,14 +28,34 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
-      - name: Injetar chave pública do Supabase
+      # Troca os marcadores __NOME__ do environment.production.ts pelas variáveis
+      # do environment "production" (Settings → Environments → production → Variables).
+      # Tudo aqui acaba no bundle do navegador, então nada disso é segredo.
+      - name: Gerar environment de produção
         env:
-          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          API_URL: ${{ vars.API_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+          WHATSAPP_SUPPORT_NUMBER: ${{ vars.WHATSAPP_SUPPORT_NUMBER }}
         run: |
-          if [ -z "$SUPABASE_PUBLISHABLE_KEY" ]; then
-            echo "::error::Secret SUPABASE_PUBLISHABLE_KEY não configurado"; exit 1
-          fi
-          sed -i "s|COLE_AQUI_A_CHAVE_PUBLICA_DO_SUPABASE|${SUPABASE_PUBLISHABLE_KEY}|" src/environments/environment.production.ts
+          node -e '
+            const fs = require("fs");
+            const file = "src/environments/environment.production.ts";
+            const names = ["API_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "WHATSAPP_SUPPORT_NUMBER"];
+            const missing = names.filter((n) => !process.env[n]);
+            if (missing.length) {
+              console.log(`::error::Variáveis não configuradas no GitHub: ${missing.join(", ")}`);
+              process.exit(1);
+            }
+            let src = fs.readFileSync(file, "utf8");
+            for (const n of names) src = src.split(`__${n}__`).join(process.env[n]);
+            const left = src.match(/__[A-Z_]+__/g);
+            if (left) {
+              console.log(`::error::Marcadores sem valor: ${left.join(", ")}`);
+              process.exit(1);
+            }
+            fs.writeFileSync(file, src);
+          '
 
       - name: Build de produção
         run: npx ng build --configuration production
