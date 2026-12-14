@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { ReportCardDto } from '../../report-card.dto';
 
 const GRADE = new Intl.NumberFormat('pt-BR', {
@@ -14,6 +14,7 @@ const PERCENT = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 @Component({
   selector: 'app-report-card-view',
   templateUrl: './report-card-view.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-card-view.component.scss',
 })
 export class ReportCardViewComponent {

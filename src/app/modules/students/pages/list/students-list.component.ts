@@ -1,4 +1,11 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -37,6 +44,7 @@ import { StudentsService } from '../../services/students.service';
     MatTooltip,
   ],
   templateUrl: './students-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./students-list.component.scss'],
 })
 export class StudentsListComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -22,6 +22,7 @@ import { SubjectsService } from '../../services/subjects.service';
     RouterLink,
   ],
   templateUrl: './subjects-create.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./subjects-create.component.scss'],
 })
 export class SubjectsCreateComponent implements OnInit {

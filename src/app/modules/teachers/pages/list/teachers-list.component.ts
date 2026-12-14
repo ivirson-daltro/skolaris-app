@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
@@ -16,6 +16,7 @@ import { TeachersService } from '../../services/teachers.service';
   selector: 'app-teachers-list',
   imports: [MatTableModule, MatButtonModule, RouterLink, MatIcon, MatTooltip],
   templateUrl: './teachers-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./teachers-list.component.scss'],
 })
 export class TeachersListComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { Component, DestroyRef, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -34,6 +34,7 @@ import { GuardiansService } from '../../services/guardians.service';
     MatTooltip,
   ],
   templateUrl: './guardians-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./guardians-list.component.scss'],
 })
 export class GuardiansListComponent implements OnInit {

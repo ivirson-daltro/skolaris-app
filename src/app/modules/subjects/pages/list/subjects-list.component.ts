@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
@@ -15,6 +15,7 @@ import { SubjectsService } from '../../services/subjects.service';
   selector: 'app-subjects-list',
   imports: [MatTableModule, MatButtonModule, RouterLink, MatIcon],
   templateUrl: './subjects-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./subjects-list.component.scss'],
 })
 export class SubjectsListComponent implements OnInit {

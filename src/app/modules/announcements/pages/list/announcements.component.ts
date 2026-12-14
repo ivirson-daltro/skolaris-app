@@ -1,5 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -45,6 +52,7 @@ import { AnnouncementsService } from '../../announcements.service';
     MatIcon,
   ],
   templateUrl: './announcements.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../../../../shared/styles/page.scss', './announcements.component.scss'],
 })
 export class AnnouncementsComponent implements OnInit {

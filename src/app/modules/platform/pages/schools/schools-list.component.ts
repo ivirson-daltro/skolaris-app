@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
@@ -30,6 +30,7 @@ export const SUBSCRIPTION_LABELS: Partial<Record<string, string>> = {
   selector: 'app-schools-list',
   imports: [MatTableModule, MatButtonModule, MatIcon, MatTooltip, RouterLink, DatePipe],
   templateUrl: './schools-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: '../platform-pages.scss',
 })
 export class SchoolsListComponent implements OnInit {

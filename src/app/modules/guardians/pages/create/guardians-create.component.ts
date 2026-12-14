@@ -1,4 +1,11 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -37,6 +44,7 @@ import { GuardiansService } from '../../services/guardians.service';
     LinkListComponent,
   ],
   templateUrl: './guardians-create.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./guardians-create.component.scss'],
 })
 export class GuardiansCreateComponent implements OnInit {

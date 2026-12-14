@@ -1,5 +1,12 @@
 import { DatePipe, LowerCasePipe } from '@angular/common';
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -50,6 +57,7 @@ import { AuditAction, AuditEntry, AuditService } from './audit.service';
   ],
   providers: [{ provide: MatPaginatorIntl, useFactory: providePortuguesePaginatorIntl }],
   templateUrl: './audit.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './audit.component.scss',
 })
 export class AuditComponent implements OnInit {

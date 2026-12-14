@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { BillSituation, SITUATION_LABELS, SituationTotal } from '../../../common/constants/bills';
 import { formatMoney } from '../../../shared/utils/format';
 
@@ -24,6 +24,7 @@ import { formatMoney } from '../../../shared/utils/format';
       }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .summary {
       display: grid;

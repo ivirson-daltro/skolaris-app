@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -14,6 +14,7 @@ import { ConfirmModalComponent } from '../../../../shared/components/confirm-mod
   selector: 'app-classes-list',
   imports: [MatTableModule, MatButtonModule, RouterLink, MatIcon, NgClass],
   templateUrl: './classes-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./classes-list.component.scss'],
 })
 export class ClassesListComponent implements OnInit {

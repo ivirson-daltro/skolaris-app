@@ -1,5 +1,12 @@
 import { Location } from '@angular/common';
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -31,6 +38,7 @@ import { ReportCardsService } from '../../report-cards.service';
     MatIcon,
   ],
   templateUrl: './student-report.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './student-report.component.scss',
 })
 export class StudentReportComponent implements OnInit {

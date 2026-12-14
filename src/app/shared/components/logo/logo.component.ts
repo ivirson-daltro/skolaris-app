@@ -1,4 +1,4 @@
-import { Component, inject, input } from '@angular/core';
+import { Component, inject, input, ChangeDetectionStrategy } from '@angular/core';
 import { ThemeService } from '../../services/theme.service';
 
 @Component({
@@ -11,6 +11,7 @@ import { ThemeService } from '../../services/theme.service';
       [class]="cssClass()"
     />
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     .logo {
       height: 64px;

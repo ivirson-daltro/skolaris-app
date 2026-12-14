@@ -1,5 +1,5 @@
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -24,6 +24,7 @@ import { PLAN_LABELS, SUBSCRIPTION_LABELS } from './schools-list.component';
     DatePipe,
   ],
   templateUrl: './school-edit.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: '../platform-pages.scss',
 })
 export class SchoolEditComponent implements OnInit {

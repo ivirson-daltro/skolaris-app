@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatError, MatFormFieldModule, MatLabel } from '@angular/material/form-field';
@@ -23,6 +23,7 @@ import { ShiftsService } from '../../services/shifts.service';
     RouterLink,
   ],
   templateUrl: './shifts-create.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./shifts-create.component.scss'],
 })
 export class ShiftsCreateComponent implements OnInit {

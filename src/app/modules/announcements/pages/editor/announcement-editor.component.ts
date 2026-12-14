@@ -1,4 +1,11 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -53,6 +60,7 @@ import { AnnouncementsService } from '../../announcements.service';
     MatTooltip,
   ],
   templateUrl: './announcement-editor.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../../../../shared/styles/page.scss', './announcement-editor.component.scss'],
 })
 export class AnnouncementEditorComponent implements OnInit {

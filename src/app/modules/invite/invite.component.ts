@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import {
   AbstractControl,
   FormControl,
@@ -48,6 +55,7 @@ function samePassword(group: AbstractControl): ValidationErrors | null {
     LogoComponent,
   ],
   templateUrl: './invite.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './invite.component.scss',
 })
 export class InviteComponent implements OnInit {

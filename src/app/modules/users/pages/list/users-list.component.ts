@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
@@ -18,6 +18,7 @@ import { UsersService } from '../../services/users.service';
   selector: 'app-users-list',
   imports: [MatTableModule, MatButtonModule, RouterLink, MatIcon, MatTooltip],
   templateUrl: './users-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./users-list.component.scss'],
 })
 export class UsersListComponent implements OnInit {

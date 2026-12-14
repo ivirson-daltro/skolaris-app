@@ -1,4 +1,11 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -36,6 +43,7 @@ import { MyChildrenService } from '../../my-children.service';
     ReportCardViewComponent,
   ],
   templateUrl: './child.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './child.component.scss',
 })
 export class ChildComponent implements OnInit {

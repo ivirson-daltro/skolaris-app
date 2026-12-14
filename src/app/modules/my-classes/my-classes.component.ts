@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -19,6 +19,7 @@ import { MyClassesService } from './my-classes.service';
   selector: 'app-my-classes',
   imports: [RouterLink, MatButtonModule, MatIcon, MatTooltip],
   templateUrl: './my-classes.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './my-classes.component.scss',
 })
 export class MyClassesComponent implements OnInit {

@@ -1,6 +1,6 @@
 import { Clipboard } from '@angular/cdk/clipboard';
 import { DatePipe } from '@angular/common';
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -47,6 +47,7 @@ const STATE_LABELS: Record<InvitationState, { label: string; badge: string }> = 
     DatePipe,
   ],
   templateUrl: './invitations.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: '../platform-pages.scss',
 })
 export class InvitationsComponent implements OnInit {

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
@@ -139,6 +139,7 @@ export interface EventDialogData {
       </mat-dialog-actions>
     }
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     mat-form-field {
       width: 100%;

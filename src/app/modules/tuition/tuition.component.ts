@@ -1,4 +1,11 @@
-import { Component, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -54,6 +61,7 @@ import { TuitionService } from './tuition.service';
     MatTooltip,
   ],
   templateUrl: './tuition.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './tuition.component.scss',
 })
 export class TuitionComponent implements OnInit {

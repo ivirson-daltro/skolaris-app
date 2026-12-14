@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -34,6 +34,7 @@ const USER_SCREEN_ROLES: string[] = [UserRoles.ADMIN, UserRoles.FINANCE];
     RouterLink,
   ],
   templateUrl: './users-create.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./users-create.component.scss'],
 })
 export class UsersCreateComponent implements OnInit {

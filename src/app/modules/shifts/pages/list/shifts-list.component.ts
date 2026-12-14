@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
@@ -14,6 +14,7 @@ import { ShiftsService } from '../../services/shifts.service';
   selector: 'app-shifts-list',
   imports: [MatTableModule, MatButtonModule, RouterLink, MatIcon, NgClass],
   templateUrl: './shifts-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./shifts-list.component.scss'],
 })
 export class ShiftsListComponent implements OnInit {

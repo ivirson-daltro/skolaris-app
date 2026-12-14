@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
@@ -14,6 +14,7 @@ import { MyChildrenService } from '../../my-children.service';
   selector: 'app-my-children',
   imports: [RouterLink, MatButtonModule, MatIcon],
   templateUrl: './my-children.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './my-children.component.scss',
 })
 export class MyChildrenComponent implements OnInit {

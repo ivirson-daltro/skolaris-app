@@ -1,4 +1,12 @@
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -26,6 +34,7 @@ import { FinanceService } from '../../finance.service';
     MatIcon,
   ],
   templateUrl: './finance-report.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['../../finance-page.scss', './finance-report.component.scss'],
 })
 export class FinanceReportComponent implements OnInit {

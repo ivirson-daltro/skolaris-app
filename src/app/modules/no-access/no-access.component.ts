@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -17,6 +17,7 @@ import { LogoComponent } from '../../shared/components/logo/logo.component';
   selector: 'app-no-access',
   imports: [MatButtonModule, MatIcon, RouterLink, LogoComponent],
   templateUrl: './no-access.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './no-access.component.scss',
 })
 export class NoAccessComponent {

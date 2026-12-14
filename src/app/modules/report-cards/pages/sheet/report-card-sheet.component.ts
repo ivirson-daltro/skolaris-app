@@ -1,4 +1,12 @@
-import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -43,6 +51,7 @@ type RowForm = FormGroup<{
     MatTooltip,
   ],
   templateUrl: './report-card-sheet.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './report-card-sheet.component.scss',
 })
 export class ReportCardSheetComponent implements OnInit {

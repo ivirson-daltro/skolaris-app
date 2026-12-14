@@ -1,4 +1,11 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -40,6 +47,7 @@ import { StudentsService } from '../../services/students.service';
     LinkListComponent,
   ],
   templateUrl: './students-create.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./students-create.component.scss'],
 })
 export class StudentsCreateComponent implements OnInit {

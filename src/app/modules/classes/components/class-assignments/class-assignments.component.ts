@@ -1,4 +1,4 @@
-import { Component, inject, input, OnInit, signal } from '@angular/core';
+import { Component, inject, input, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -36,6 +36,7 @@ type AssignmentRow = FormGroup<{
     MatTooltip,
   ],
   templateUrl: './class-assignments.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './class-assignments.component.scss',
 })
 export class ClassAssignmentsComponent implements OnInit {

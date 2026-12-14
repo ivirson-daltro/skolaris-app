@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
@@ -63,6 +63,7 @@ export function linkValues(
     MatTooltip,
   ],
   templateUrl: './link-list.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './link-list.component.scss',
 })
 export class LinkListComponent {

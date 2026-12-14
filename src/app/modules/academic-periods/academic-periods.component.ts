@@ -1,5 +1,12 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import {
+  Component,
+  computed,
+  inject,
+  OnInit,
+  signal,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -35,6 +42,7 @@ import { AcademicPeriodsService } from './academic-periods.service';
     MatTooltip,
   ],
   templateUrl: './academic-periods.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './academic-periods.component.scss',
 })
 export class AcademicPeriodsComponent implements OnInit {
@@ -140,7 +148,7 @@ export class AcademicPeriodsComponent implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
-    
+
     const value = this.form.getRawValue();
     if (value.startDate && value.endDate && value.startDate > value.endDate) {
       this.toastService.error('A data final deve ser depois da inicial');

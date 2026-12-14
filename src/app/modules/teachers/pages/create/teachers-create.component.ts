@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, inject, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -32,6 +32,7 @@ import { TeachersService } from '../../services/teachers.service';
     MaskDirective,
   ],
   templateUrl: './teachers-create.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./teachers-create.component.scss'],
 })
 export class TeachersCreateComponent implements OnInit {
