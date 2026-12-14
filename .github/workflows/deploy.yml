@@ -16,6 +16,32 @@ jobs:
     environment: production
 
     steps:
+      - name: Conferir dados de FTP
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          missing=""
+          for n in FTP_SERVER FTP_USERNAME FTP_PASSWORD; do
+            [ -z "${!n}" ] && missing="$missing $n"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Secrets de FTP não configurados:$missing"; exit 1
+          fi
+
+          # Limpa o host: tira espaços/quebras de linha, ftp:// ou ftps://, porta e barra final.
+          host="$(printf '%s' "$FTP_SERVER" | tr -d '[:space:]')"
+          clean="${host#*://}"; clean="${clean%%/*}"; clean="${clean%%:*}"
+          [ "$clean" != "$host" ] && echo "::warning::FTP_SERVER tinha protocolo, porta, barra ou espaços; usando só o host."
+          echo "::add-mask::$clean"
+          echo "FTP_HOST=$clean" >> "$GITHUB_ENV"
+
+          if ! getent hosts "$clean" > /dev/null; then
+            echo "::error::O host de FTP_SERVER não existe no DNS. Use o 'Host FTP' ou o 'IP FTP' do hPanel (Arquivos → Contas FTP)."
+            exit 1
+          fi
+
       - name: Checkout
         uses: actions/checkout@v4
 
@@ -69,7 +95,7 @@ jobs:
       - name: Enviar por FTP para a Hostinger
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ secrets.FTP_SERVER }}
+          server: ${{ env.FTP_HOST }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           protocol: ftps
