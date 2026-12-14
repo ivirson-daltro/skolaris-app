@@ -101,10 +101,10 @@ jobs:
       - name: Enviar por FTP para a Hostinger
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
-          server: ${{ env.FTP_HOST }}
+          server: ${{ env.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          protocol: ftps
+          protocol: ftp
           port: 21
           local-dir: ./dist/app/browser/
           server-dir: ${{ vars.FTP_SERVER_DIR || 'public_html/' }}
