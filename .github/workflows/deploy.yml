@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      clean_slate:
+        description: 'Apagar TODO o conteúdo do public_html antes de enviar (limpa sobras de deploys antigos)'
+        type: boolean
+        default: false
 
 # Um deploy por vez; um push novo cancela o que ainda está rodando.
 concurrency:
@@ -107,5 +112,7 @@ jobs:
           protocol: ftp
           port: 21
           local-dir: ./dist/app/browser/
-          server-dir: ${{ secrets.FTP_SERVER_DIR || 'public_html/' }}
-          dangerous-clean-slate: false
+          # A conta FTP da Hostinger já começa dentro do public_html do site: './' é a raiz dele.
+          server-dir: ${{ secrets.FTP_SERVER_DIR || './' }}
+          # Só apaga tudo quando rodado à mão com "clean_slate" marcado; no push, fica false.
+          dangerous-clean-slate: ${{ github.event_name == 'workflow_dispatch' && inputs.clean_slate }}
