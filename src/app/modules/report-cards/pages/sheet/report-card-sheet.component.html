@@ -1,0 +1,199 @@
+<header class="header">
+  <h1 class="title">Notas e frequência</h1>
+  <p class="subtitle">
+    Escolha a turma, a disciplina e o período. Nota de 0 a 10; frequência de 0 a 100%.
+  </p>
+</header>
+
+<main>
+  @if (options(); as list) {
+    @if (!list.length) {
+      <div class="card">
+        <div class="card-content empty">
+          <mat-icon>grading</mat-icon>
+          @if (isAdmin) {
+            <p>Nenhuma turma ativa com disciplinas.</p>
+            <a mat-flat-button routerLink="/classes">Ir para Turmas</a>
+          } @else {
+            <p>
+              Você ainda não leciona em nenhuma turma. A escola define os professores de cada
+              disciplina no cadastro das turmas.
+            </p>
+          }
+        </div>
+      </div>
+    } @else {
+      <div class="card">
+        <div class="card-content pt-4">
+          <div class="row selectors">
+            <div class="col-12 col-md-5">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Turma</mat-label>
+                <mat-select [formControl]="classId" [disabled]="rows.dirty">
+                  @for (option of list; track option.id) {
+                    <mat-option [value]="option.id">
+                      {{ option.name }} ({{ option.schoolYear }})
+                      @if (option.isHomeroom) {
+                        <span class="hint">· regente</span>
+                      }
+                    </mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div class="col-12 col-md-4">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Disciplina</mat-label>
+                <mat-select [formControl]="subjectId" [disabled]="!selectedClass() || rows.dirty">
+                  @for (subject of selectedClass()?.subjects ?? []; track subject.id) {
+                    <mat-option [value]="subject.id">{{ subject.name }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div class="col-12 col-md-3">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Período</mat-label>
+                <mat-select [formControl]="periodId" [disabled]="!periods()?.length || rows.dirty">
+                  @for (period of periods() ?? []; track period.id) {
+                    <mat-option [value]="period.id">{{ period.name }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+
+          @if (rows.dirty) {
+            <p class="hint mt-2">Salve ou descarte as alterações para trocar de planilha.</p>
+          }
+          @if (selectedClass(); as current) {
+            @if (!current.subjects.length) {
+              <p class="notice mt-3">
+                <mat-icon>info</mat-icon>
+                Esta turma não tem disciplinas.
+                @if (isAdmin) {
+                  Inclua as disciplinas no
+                  <a [routerLink]="['/classes', current.id, 'edit']">cadastro da turma</a>.
+                } @else {
+                  Peça à escola para incluir as disciplinas no cadastro da turma.
+                }
+              </p>
+            }
+            @if (periods()?.length === 0) {
+              <p class="notice mt-3">
+                <mat-icon>info</mat-icon>
+                Não há períodos de avaliação em {{ current.schoolYear }}.
+                @if (isAdmin) {
+                  <a routerLink="/settings/academic-periods">Cadastrar períodos</a>
+                } @else {
+                  Peça à escola para cadastrar os períodos.
+                }
+              </p>
+            }
+          }
+        </div>
+      </div>
+
+      @if (sheet(); as current) {
+        <div class="card">
+          <div class="card-header sheet-header">
+            <h2 class="card-title">
+              <mat-icon class="me-2">table_view</mat-icon>
+              {{ current.subject.name }} · {{ current.class.name }} · {{ current.period.name }}
+            </h2>
+            @if (current.rows.length) {
+              <button matButton type="button" (click)="fillFullAttendance()">
+                <mat-icon>done_all</mat-icon>
+                Frequência 100% para quem está sem
+              </button>
+            }
+          </div>
+          <div class="card-content pt-3">
+            @if (!current.rows.length) {
+              <p class="empty-text">Nenhum aluno ativo nesta turma.</p>
+            } @else {
+              <table class="sheet">
+                <thead>
+                  <tr>
+                    <th>Aluno</th>
+                    <th class="num">Nota</th>
+                    <th class="num">Frequência (%)</th>
+                    <th class="link"></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of rows.controls; track row; let i = $index) {
+                    <tr [formGroup]="row" [class.changed]="row.dirty">
+                      <td>
+                        <span class="student-name">{{ current.rows[i].student.name }}</span>
+                        <span class="hint">{{ current.rows[i].student.enrollmentCode }}</span>
+                        @if (!current.rows[i].student.inClass) {
+                          <span class="badge badge-warning ms-1">Saiu da turma</span>
+                        }
+                      </td>
+                      <td class="num">
+                        <input
+                          class="cell-input"
+                          type="number"
+                          min="0"
+                          max="10"
+                          step="0.1"
+                          formControlName="grade"
+                          [class.invalid]="row.controls.grade.invalid"
+                          aria-label="Nota"
+                        />
+                      </td>
+                      <td class="num">
+                        <input
+                          class="cell-input"
+                          type="number"
+                          min="0"
+                          max="100"
+                          step="1"
+                          formControlName="attendance"
+                          [class.invalid]="row.controls.attendance.invalid"
+                          aria-label="Frequência"
+                        />
+                      </td>
+                      <td class="link">
+                        <a
+                          mat-icon-button
+                          [routerLink]="['/report-cards/students', current.rows[i].student.id]"
+                          [queryParams]="{ schoolYear: current.class.schoolYear }"
+                          matTooltip="Boletim do aluno"
+                        >
+                          <mat-icon>description</mat-icon>
+                        </a>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+
+              @if (rows.invalid) {
+                <p class="error-text">
+                  Corrija os valores em vermelho: nota de 0 a 10, frequência de 0 a 100.
+                </p>
+              }
+
+              <div class="d-flex justify-content-end gap-2 mt-3">
+                <button matButton type="button" (click)="discard()" [disabled]="!rows.dirty">
+                  Descartar
+                </button>
+                <button
+                  mat-flat-button
+                  type="button"
+                  (click)="save()"
+                  [disabled]="!rows.dirty || rows.invalid || saving()"
+                >
+                  <mat-icon>save</mat-icon>
+                  Salvar
+                </button>
+              </div>
+            }
+          </div>
+        </div>
+      }
+    }
+  }
+</main>

@@ -1,0 +1,151 @@
+<header class="header">
+  <div class="row">
+    <div class="col-12 col-md-6">
+      <h1 class="title">Alunos</h1>
+      <p class="subtitle">
+        {{ canManage ? 'Veja e gerencie os alunos da escola.' : 'Consulte os alunos da escola.' }}
+      </p>
+    </div>
+    @if (canManage) {
+      <div class="col-12 col-md-6 d-flex align-items-center justify-content-end">
+        <button mat-flat-button [routerLink]="['/students/create']">
+          <mat-icon>add</mat-icon>
+          Novo aluno
+        </button>
+      </div>
+    }
+  </div>
+</header>
+
+<main>
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><mat-icon fontIcon="groups" class="me-2"></mat-icon> Alunos</h2>
+        </div>
+        <div class="card-content pt-4">
+          <div class="row filters">
+            <div class="col-12 col-md-6">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Buscar</mat-label>
+                <mat-icon matPrefix>search</mat-icon>
+                <input matInput [formControl]="search" placeholder="Nome, matrícula ou CPF" />
+              </mat-form-field>
+            </div>
+            <div class="col-12 col-md-3">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Turma</mat-label>
+                <mat-select [formControl]="classId">
+                  <mat-option [value]="null">Todas</mat-option>
+                  @for (item of classes(); track item.id) {
+                    <mat-option [value]="item.id"
+                      >{{ item.name }} ({{ item.schoolYear }})</mat-option
+                    >
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div class="col-12 col-md-3">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Situação</mat-label>
+                <mat-select [formControl]="status">
+                  @for (option of statusOptions; track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <table mat-table [dataSource]="dataSource" class="app-table table-striped">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Nome</th>
+              <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="enrollmentCode">
+              <th mat-header-cell *matHeaderCellDef>Matrícula</th>
+              <td mat-cell *matCellDef="let row">{{ row.enrollmentCode }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="class">
+              <th mat-header-cell *matHeaderCellDef>Turma</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.class) {
+                  {{ row.class.name }} ({{ row.class.schoolYear }})
+                } @else {
+                  <span class="badge badge-warning">Sem turma</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="guardians">
+              <th mat-header-cell *matHeaderCellDef>Responsáveis</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.guardians.length) {
+                  {{ guardianNames(row) }}
+                } @else {
+                  <span class="badge badge-warning">Sem responsável</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Situação</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.active) {
+                  <span class="badge badge-success">Ativo</span>
+                } @else {
+                  <span class="badge badge-danger">Inativo</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Ações</th>
+              <td mat-cell *matCellDef="let row">
+                @if (canSeeReport) {
+                  <button
+                    mat-icon-button
+                    [routerLink]="['/report-cards/students', row.id]"
+                    matTooltip="Boletim"
+                  >
+                    <mat-icon>description</mat-icon>
+                  </button>
+                }
+                @if (canManage) {
+                  <button
+                    mat-icon-button
+                    [routerLink]="['/students', row.id, 'edit']"
+                    matTooltip="Editar"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+                  <button
+                    mat-icon-button
+                    (click)="toggleActive(row)"
+                    [matTooltip]="row.active ? 'Desativar' : 'Ativar'"
+                  >
+                    <mat-icon [class]="row.active ? 'text-danger' : 'text-success'">
+                      {{ row.active ? 'cancel' : 'check_circle' }}
+                    </mat-icon>
+                  </button>
+                }
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                Nenhum aluno encontrado.
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

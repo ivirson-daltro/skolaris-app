@@ -1,0 +1,19 @@
+.assignment-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 16px;
+  align-items: start;
+
+  button {
+    margin-top: 6px;
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.empty {
+  color: var(--color-on-surface-variant);
+  margin-bottom: 1rem;
+}

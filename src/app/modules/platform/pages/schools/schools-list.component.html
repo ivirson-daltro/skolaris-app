@@ -1,0 +1,100 @@
+<header class="header">
+  <div class="row">
+    <div class="col-12 col-md-6">
+      <h1 class="title">Escolas</h1>
+      <p class="subtitle">Todas as escolas da plataforma. Novas escolas entram por convite.</p>
+    </div>
+    <div class="col-12 col-md-6 d-flex align-items-center justify-content-end">
+      <a mat-flat-button routerLink="/admin/invitations">
+        <mat-icon>forward_to_inbox</mat-icon>
+        Convidar escola
+      </a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><mat-icon class="me-2">domain</mat-icon> Escolas</h2>
+    </div>
+    <div class="card-content pt-4">
+      <table mat-table [dataSource]="dataSource" class="app-table table-striped">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Escola</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="fw-semibold">{{ row.name }}</div>
+            <div class="muted">Desde {{ row.createdAt | date: 'dd/MM/yyyy' }}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="admins">
+          <th mat-header-cell *matHeaderCellDef>Administração</th>
+          <td mat-cell *matCellDef="let row">{{ adminNames(row) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="students">
+          <th mat-header-cell *matHeaderCellDef>Alunos</th>
+          <td mat-cell *matCellDef="let row">{{ row.studentsCount }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="plan">
+          <th mat-header-cell *matHeaderCellDef>Plano</th>
+          <td mat-cell *matCellDef="let row">{{ planLabels[row.plan] ?? row.plan }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="subscription">
+          <th mat-header-cell *matHeaderCellDef>Assinatura</th>
+          <td mat-cell *matCellDef="let row">
+            {{ subscriptionLabels[row.subscriptionStatus] ?? row.subscriptionStatus }}
+            @if (row.subscriptionStatus === 'trialing' && row.trialEndsAt) {
+              <div class="muted">até {{ row.trialEndsAt | date: 'dd/MM/yyyy' }}</div>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Situação</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.active) {
+              <span class="badge badge-success">Ativa</span>
+            } @else {
+              <span class="badge badge-danger">Desativada</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Ações</th>
+          <td mat-cell *matCellDef="let row">
+            <a
+              mat-icon-button
+              [routerLink]="['/admin/schools', row.id, 'edit']"
+              matTooltip="Editar"
+            >
+              <mat-icon>edit</mat-icon>
+            </a>
+            <button
+              mat-icon-button
+              (click)="toggleActive(row)"
+              [matTooltip]="row.active ? 'Desativar escola' : 'Ativar escola'"
+            >
+              <mat-icon [class]="row.active ? 'text-danger' : 'text-success'">
+                {{ row.active ? 'cancel' : 'check_circle' }}
+              </mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+            Nenhuma escola cadastrada.
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</main>

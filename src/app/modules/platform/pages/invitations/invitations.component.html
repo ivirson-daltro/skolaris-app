@@ -1,0 +1,157 @@
+<header class="header">
+  <div class="back-link" routerLink="/admin/schools">
+    <mat-icon>arrow_back</mat-icon>
+    <span>ESCOLAS</span>
+  </div>
+  <h1 class="title">Convites</h1>
+  <p class="subtitle">
+    Uma escola nova só é criada quando o convidado aceita. Ele vira o administrador da escola.
+  </p>
+</header>
+
+<main>
+  <form [formGroup]="form" (ngSubmit)="create()">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title"><mat-icon>forward_to_inbox</mat-icon> Novo convite</h2>
+      </div>
+      <div class="card-content">
+        <div class="row">
+          <div class="col-12 col-md-4">
+            <mat-form-field appearance="outline">
+              <mat-label>Nome da escola</mat-label>
+              <input matInput formControlName="schoolName" />
+              @if (form.controls.schoolName.invalid) {
+                <mat-error>Informe o nome da escola</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-3">
+            <mat-form-field appearance="outline">
+              <mat-label>Responsável</mat-label>
+              <input matInput formControlName="contactName" />
+              @if (form.controls.contactName.invalid) {
+                <mat-error>Informe o nome do responsável</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-3">
+            <mat-form-field appearance="outline">
+              <mat-label>Email do responsável</mat-label>
+              <input matInput type="email" formControlName="email" />
+              @if (form.controls.email.hasError('required')) {
+                <mat-error>Informe o email</mat-error>
+              } @else if (form.controls.email.hasError('email')) {
+                <mat-error>Email inválido</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-2">
+            <mat-form-field appearance="outline">
+              <mat-label>Validade (dias)</mat-label>
+              <input matInput type="number" formControlName="expiresInDays" min="1" max="60" />
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end">
+          <button mat-flat-button type="submit" [disabled]="saving()">
+            <mat-icon>add_link</mat-icon>
+            Criar convite
+          </button>
+        </div>
+
+        @if (lastLink(); as invite) {
+          <div class="link-box">
+            <mat-icon>link</mat-icon>
+            <code>{{ invite.link }}</code>
+            <button mat-stroked-button type="button" (click)="copyLink()">
+              <mat-icon>content_copy</mat-icon>
+              Copiar
+            </button>
+          </div>
+          <p class="note">
+            Link de {{ invite.schoolName }} para {{ invite.email }}, válido até
+            {{ invite.expiresAt | date: 'dd/MM/yyyy HH:mm' }}. Ele aparece só agora: se perder, use
+            "Gerar novo link" na lista.
+          </p>
+        }
+      </div>
+    </div>
+  </form>
+
+  <div class="card mt-3">
+    <div class="card-header">
+      <h2 class="card-title"><mat-icon class="me-2">list</mat-icon> Convites enviados</h2>
+    </div>
+    <div class="card-content pt-4">
+      <table mat-table [dataSource]="dataSource" class="app-table table-striped">
+        <ng-container matColumnDef="school">
+          <th mat-header-cell *matHeaderCellDef>Escola</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="fw-semibold">{{ row.schoolName }}</div>
+            <div class="muted">Criado em {{ row.createdAt | date: 'dd/MM/yyyy' }}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="contact">
+          <th mat-header-cell *matHeaderCellDef>Responsável</th>
+          <td mat-cell *matCellDef="let row">
+            <div>{{ row.contactName }}</div>
+            <div class="muted">{{ row.email }}</div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="state">
+          <th mat-header-cell *matHeaderCellDef>Situação</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="badge" [class]="stateOf(row).badge">{{ stateOf(row).label }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="expires">
+          <th mat-header-cell *matHeaderCellDef>Validade</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.state === 'accepted') {
+              Aceito em {{ row.acceptedAt | date: 'dd/MM/yyyy' }}
+            } @else {
+              {{ row.expiresAt | date: 'dd/MM/yyyy' }}
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Ações</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.state === 'pending' || row.state === 'expired') {
+              <button mat-icon-button (click)="reissue(row)" matTooltip="Gerar novo link">
+                <mat-icon>autorenew</mat-icon>
+              </button>
+            }
+            @if (row.state === 'pending') {
+              <button mat-icon-button (click)="revoke(row)" matTooltip="Revogar">
+                <mat-icon class="text-danger">block</mat-icon>
+              </button>
+            }
+            @if (row.state === 'accepted' && row.schoolId) {
+              <a
+                mat-icon-button
+                [routerLink]="['/admin/schools', row.schoolId, 'edit']"
+                matTooltip="Ver escola"
+              >
+                <mat-icon>domain</mat-icon>
+              </a>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">Nenhum convite criado.</td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</main>

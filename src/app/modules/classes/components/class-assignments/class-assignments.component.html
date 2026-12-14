@@ -1,0 +1,84 @@
+<div class="card">
+  <div class="card-header">
+    <h2 class="card-title">
+      <mat-icon>assignment_ind</mat-icon>
+      Disciplinas e Professores
+    </h2>
+    <p class="card-subtitle">
+      Defina as disciplinas da turma e quem leciona cada uma. Só aparecem os professores que têm a
+      disciplina no cadastro.
+    </p>
+  </div>
+
+  <div class="card-content">
+    @if (!subjects().length) {
+      <p class="empty">Nenhuma disciplina cadastrada. Cadastre em Disciplinas.</p>
+    } @else {
+      @for (row of rows.controls; track row; let i = $index) {
+        <div class="assignment-row" [formGroup]="row">
+          <mat-form-field appearance="outline">
+            <mat-label>Disciplina</mat-label>
+            <mat-select formControlName="subjectId" (selectionChange)="onSubjectChange(row)">
+              @for (subject of subjects(); track subject.id) {
+                <mat-option [value]="subject.id" [disabled]="isTaken(subject.id, i)">
+                  {{ subject.name }}
+                </mat-option>
+              }
+            </mat-select>
+            @if (row.controls.subjectId.hasError('required')) {
+              <mat-error>Escolha a disciplina</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Professor</mat-label>
+            <mat-select formControlName="teacherId">
+              <mat-option [value]="null">Sem professor por enquanto</mat-option>
+              @for (teacher of teachersFor(row.controls.subjectId.value); track teacher.id) {
+                <mat-option [value]="teacher.id">{{ teacher.name }}</mat-option>
+              }
+            </mat-select>
+            @if (
+              row.controls.subjectId.value && !teachersFor(row.controls.subjectId.value).length
+            ) {
+              <mat-hint>Nenhum professor ativo leciona esta disciplina</mat-hint>
+            }
+          </mat-form-field>
+
+          <button
+            mat-icon-button
+            type="button"
+            (click)="removeRow(i)"
+            matTooltip="Tirar a disciplina da turma"
+          >
+            <mat-icon class="text-danger">delete</mat-icon>
+          </button>
+        </div>
+      } @empty {
+        <p class="empty">Esta turma ainda não tem disciplinas.</p>
+      }
+
+      <div class="d-flex justify-content-between gap-2 mt-2">
+        <button
+          matButton
+          type="button"
+          (click)="addRow()"
+          [disabled]="rows.length >= subjects().length"
+        >
+          <mat-icon>add</mat-icon>
+          Adicionar disciplina
+        </button>
+        <button
+          mat-flat-button
+          type="button"
+          class="w-20"
+          (click)="save()"
+          [disabled]="saving() || rows.pristine"
+        >
+          Salvar disciplinas
+          <mat-icon>save</mat-icon>
+        </button>
+      </div>
+    }
+  </div>
+</div>

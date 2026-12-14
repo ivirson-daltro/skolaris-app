@@ -1,0 +1,122 @@
+<header class="header">
+  <div class="header-row">
+    <div>
+      <h1 class="title">Eventos</h1>
+      <p class="subtitle">Calendário da escola e das turmas.</p>
+    </div>
+    @if (canManage) {
+      <div class="header-actions">
+        <button mat-flat-button type="button" (click)="open({ date: today })">
+          <mat-icon>add</mat-icon>
+          Novo evento
+        </button>
+      </div>
+    }
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-content pt-3">
+      <div class="toolbar">
+        <div class="nav">
+          <button mat-icon-button type="button" (click)="move(-1)" aria-label="Mês anterior">
+            <mat-icon>chevron_left</mat-icon>
+          </button>
+          <h2 class="month">{{ monthLabel() }}</h2>
+          <button mat-icon-button type="button" (click)="move(1)" aria-label="Próximo mês">
+            <mat-icon>chevron_right</mat-icon>
+          </button>
+          <button matButton type="button" (click)="goToday()">Hoje</button>
+        </div>
+        @if (canFilter) {
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="class-filter">
+            <mat-label>Turma</mat-label>
+            <mat-select [formControl]="classId">
+              <mat-option [value]="null">Todas</mat-option>
+              @for (c of classes(); track c.id) {
+                <mat-option [value]="c.id">{{ c.name }} ({{ c.schoolYear }})</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        }
+      </div>
+
+      <div class="calendar" role="grid" [attr.aria-label]="monthLabel()">
+        @for (name of weekdays; track name) {
+          <div class="weekday" role="columnheader">{{ name }}</div>
+        }
+        @for (week of weeks(); track week[0].date) {
+          @for (day of week; track day.date) {
+            <div
+              class="day"
+              role="gridcell"
+              [class.out]="!day.inMonth"
+              [class.today]="day.date === today"
+              [class.clickable]="canManage"
+              (click)="pickDay(day)"
+            >
+              <span class="number">{{ day.day }}</span>
+              @for (event of eventsOn(day).slice(0, perDay); track event.id) {
+                <button
+                  type="button"
+                  class="chip"
+                  [class.class-event]="!!event.class"
+                  [matTooltip]="event.title + (event.class ? ' · ' + event.class.name : '')"
+                  (click)="$event.stopPropagation(); open({ event })"
+                >
+                  @if (event.startTime && event.startDate === day.date) {
+                    <span class="chip-time">{{ event.startTime }}</span>
+                  }
+                  {{ event.title }}
+                </button>
+              }
+              @if (eventsOn(day).length > perDay) {
+                <span class="more">+{{ eventsOn(day).length - perDay }}</span>
+              }
+            </div>
+          }
+        }
+      </div>
+      <div class="legend">
+        <span class="l-school">Escola inteira</span>
+        <span class="l-class">Turma</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="card mt-3">
+    <div class="card-header">
+      <h2 class="card-title"><mat-icon class="me-2">list</mat-icon> Neste mês</h2>
+    </div>
+    <div class="card-content pt-2">
+      @if (events() !== null && !monthEvents().length) {
+        <p class="muted">Nenhum evento em {{ monthLabel() }}.</p>
+      }
+      <ul class="event-list">
+        @for (event of monthEvents(); track event.id) {
+          <li>
+            <button type="button" class="event-row" (click)="open({ event })">
+              <span class="when">
+                {{ date(event.startDate) }}
+                @if (event.endDate) {
+                  – {{ date(event.endDate) }}
+                }
+                <small>{{ time(event) || 'dia inteiro' }}</small>
+              </span>
+              <span class="what">
+                <strong>{{ event.title }}</strong>
+                <small>
+                  {{ event.class ? 'Turma ' + event.class.name : 'Escola inteira' }}
+                  @if (event.location) {
+                    · {{ event.location }}
+                  }
+                </small>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+</main>

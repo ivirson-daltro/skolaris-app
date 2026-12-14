@@ -1,0 +1,203 @@
+<header class="header">
+  <h1 class="title">Auditoria</h1>
+  <p class="subtitle">
+    Histórico das alterações nos dados da escola: o quê, quando e por quem. Somente consulta.
+  </p>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><mat-icon class="me-2">history</mat-icon> Alterações</h2>
+    </div>
+
+    <div class="card-content pt-4">
+      @if (recordFilter(); as record) {
+        <div class="record-filter">
+          <mat-icon>filter_alt</mat-icon>
+          Mostrando só o histórico de um registro de {{ tableLabel(record.tableName) | lowercase }}.
+          <button mat-button type="button" (click)="clearRecordFilter()">Ver todos</button>
+        </div>
+      }
+
+      <form [formGroup]="filters" class="filters">
+        <mat-form-field appearance="outline">
+          <mat-label>De</mat-label>
+          <input matInput type="date" formControlName="from" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Até</mat-label>
+          <input matInput type="date" formControlName="to" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>O quê</mat-label>
+          <mat-select formControlName="tableName">
+            <mat-option [value]="null">Tudo</mat-option>
+            @for (option of tableOptions; track option.value) {
+              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Ação</mat-label>
+          <mat-select formControlName="action">
+            <mat-option [value]="null">Todas</mat-option>
+            @for (action of actions; track action) {
+              <mat-option [value]="action">{{ actionLabels[action] }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Quem</mat-label>
+          <mat-select formControlName="changedBy">
+            <mat-option [value]="null">Todos</mat-option>
+            @for (user of users(); track user.id) {
+              <mat-option [value]="user.id">{{ user.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Buscar pelo nome</mat-label>
+          <input matInput formControlName="search" placeholder="Aluno, turma..." />
+          <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+
+        <button mat-button type="button" class="clear" (click)="clearFilters()">
+          <mat-icon>filter_alt_off</mat-icon>
+          Limpar
+        </button>
+      </form>
+
+      <table mat-table [dataSource]="entries()" multiTemplateDataRows class="app-table">
+        <ng-container matColumnDef="changedAt">
+          <th mat-header-cell *matHeaderCellDef>Quando</th>
+          <td mat-cell *matCellDef="let row" class="nowrap">
+            {{ row.changedAt | date: 'dd/MM/yyyy HH:mm' }}
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="user">
+          <th mat-header-cell *matHeaderCellDef>Quem</th>
+          <td mat-cell *matCellDef="let row">
+            <div>{{ author(row) }}</div>
+            @if (row.changedByName && row.changedByEmail) {
+              <div class="muted">{{ row.changedByEmail }}</div>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="action">
+          <th mat-header-cell *matHeaderCellDef>Ação</th>
+          <td mat-cell *matCellDef="let row">
+            <span class="badge" [class]="actionClass(row.action)">
+              {{ actionLabel(row.action) }}
+            </span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="record">
+          <th mat-header-cell *matHeaderCellDef>O quê</th>
+          <td mat-cell *matCellDef="let row">
+            <div class="fw-semibold">{{ tableLabel(row.tableName) }}</div>
+            @if (row.recordLabel) {
+              <div class="muted">{{ row.recordLabel }}</div>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="summary">
+          <th mat-header-cell *matHeaderCellDef>Campos alterados</th>
+          <td mat-cell *matCellDef="let row" class="summary">{{ summary(row) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="expand">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let row">
+            <button
+              mat-icon-button
+              type="button"
+              (click)="toggle(row); $event.stopPropagation()"
+              [matTooltip]="expandedId() === row.id ? 'Fechar' : 'Ver detalhes'"
+            >
+              <mat-icon>{{ expandedId() === row.id ? 'expand_less' : 'expand_more' }}</mat-icon>
+            </button>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="detail">
+          <td mat-cell *matCellDef="let row" [attr.colspan]="displayedColumns.length">
+            @if (expandedId() === row.id) {
+              <div class="detail">
+                <table class="changes">
+                  <thead>
+                    <tr>
+                      <th>Campo</th>
+                      @if (row.oldData) {
+                        <th>Antes</th>
+                      }
+                      @if (row.newData) {
+                        <th>{{ row.oldData ? 'Depois' : 'Valor' }}</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (change of changes(row); track change.field) {
+                      <tr>
+                        <td class="field">{{ change.label }}</td>
+                        @if (row.oldData) {
+                          <td [class.old]="row.action === 'UPDATE'">{{ change.before }}</td>
+                        }
+                        @if (row.newData) {
+                          <td [class.new]="row.action === 'UPDATE'">{{ change.after }}</td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                @if (row.source === 'database') {
+                  <p class="muted mt-2">
+                    Alteração feita direto no banco de dados, fora do sistema.
+                  </p>
+                }
+              </div>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: displayedColumns"
+          class="entry-row"
+          [class.expanded]="expandedId() === row.id"
+          (click)="toggle(row)"
+        ></tr>
+        <tr
+          mat-row
+          *matRowDef="let row; columns: ['detail']"
+          class="detail-row"
+          [class.open]="expandedId() === row.id"
+        ></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+            Nenhuma alteração encontrada.
+          </td>
+        </tr>
+      </table>
+
+      <mat-paginator
+        [length]="total()"
+        [pageIndex]="pageIndex()"
+        [pageSize]="pageSize()"
+        [pageSizeOptions]="[25, 50, 100]"
+        (page)="onPage($event)"
+      />
+    </div>
+  </div>
+</main>

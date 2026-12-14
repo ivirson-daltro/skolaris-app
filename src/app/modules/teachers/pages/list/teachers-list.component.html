@@ -1,0 +1,97 @@
+<header class="header">
+  <div class="row">
+    <div class="col-12 col-md-6">
+      <h1 class="title">Professores</h1>
+      <p class="subtitle">Veja e gerencie os professores da escola.</p>
+    </div>
+    <div class="col-12 col-md-6 d-flex align-items-center justify-content-end">
+      <button mat-flat-button [routerLink]="['/teachers/create']">
+        <mat-icon>add</mat-icon>
+        Novo professor
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <mat-icon fontIcon="school" class="me-2"></mat-icon> Professores
+          </h2>
+        </div>
+        <div class="card-content pt-4">
+          <table mat-table [dataSource]="dataSource" class="app-table table-striped">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Nome</th>
+              <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="email">
+              <th mat-header-cell *matHeaderCellDef>Email</th>
+              <td mat-cell *matCellDef="let row">{{ row.email }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="subjects">
+              <th mat-header-cell *matHeaderCellDef>Disciplinas</th>
+              <td mat-cell *matCellDef="let row">{{ subjectNames(row) }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="access">
+              <th mat-header-cell *matHeaderCellDef>Acesso</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.userId) {
+                  <span class="badge badge-success">Com acesso</span>
+                } @else {
+                  <span class="badge badge-info">Sem acesso</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.active) {
+                  <span class="badge badge-success">Ativo</span>
+                } @else {
+                  <span class="badge badge-danger">Inativo</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Ações</th>
+              <td mat-cell *matCellDef="let row">
+                <button
+                  mat-icon-button
+                  [routerLink]="['/teachers', row.id, 'edit']"
+                  matTooltip="Editar e gerenciar acesso"
+                >
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  (click)="toggleActive(row)"
+                  [matTooltip]="row.active ? 'Desativar' : 'Ativar'"
+                >
+                  <mat-icon [class]="row.active ? 'text-danger' : 'text-success'">
+                    {{ row.active ? 'cancel' : 'check_circle' }}
+                  </mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell" colspan="6">Nenhum professor cadastrado.</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

@@ -1,0 +1,123 @@
+<header class="header">
+  <div class="back-link" routerLink="/users">
+    <mat-icon>arrow_back</mat-icon>
+    <span>USUÁRIOS</span>
+  </div>
+  <h1 class="title">{{ id ? 'Editar usuário' : 'Novo usuário' }}</h1>
+  <p class="subtitle">
+    Administradores e equipe financeira. Professores e responsáveis recebem acesso nos próprios
+    cadastros.
+  </p>
+</header>
+
+<main>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <mat-icon>person</mat-icon>
+          Dados do usuário
+        </h2>
+      </div>
+      <div class="card-content">
+        <div class="row">
+          <div class="col-12 col-md-6">
+            <mat-form-field appearance="outline">
+              <mat-label>Nome</mat-label>
+              <input matInput formControlName="name" />
+              @if (form.controls.name.hasError('required')) {
+                <mat-error>Nome é obrigatório</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <mat-form-field appearance="outline">
+              <mat-label>Email</mat-label>
+              <input matInput type="email" formControlName="email" />
+              <mat-hint>Usado para entrar no sistema</mat-hint>
+              @if (form.controls.email.hasError('required')) {
+                <mat-error>Email é obrigatório</mat-error>
+              } @else if (form.controls.email.hasError('email')) {
+                <mat-error>Email inválido</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <mat-form-field appearance="outline">
+              <mat-label>Perfis</mat-label>
+              <mat-select formControlName="roles" multiple>
+                @for (role of roles(); track role.value) {
+                  <mat-option [value]="role.value">{{ role.label }}</mat-option>
+                }
+              </mat-select>
+              @if (isSelf()) {
+                <mat-hint>Você não pode alterar os próprios perfis</mat-hint>
+              } @else {
+                <mat-hint>Pode escolher mais de um</mat-hint>
+              }
+              @if (form.controls.roles.hasError('required')) {
+                <mat-error>Escolha ao menos um perfil</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          @if (otherRoles().length) {
+            <div class="col-12 col-md-6 other-roles">
+              <mat-icon>info</mat-icon>
+              Também é {{ otherRoles().join(' e ').toLowerCase() }} nesta escola. Esse acesso é
+              gerenciado nos cadastros de professores e responsáveis.
+            </div>
+          }
+        </div>
+
+        @if (!id) {
+          <h3 class="section-title">Como a pessoa vai entrar</h3>
+          <mat-radio-group formControlName="accessMode" class="access-mode">
+            <mat-radio-button value="invite">
+              Enviar convite por email (a pessoa cria a própria senha)
+            </mat-radio-button>
+            <mat-radio-button value="password">Definir uma senha agora</mat-radio-button>
+          </mat-radio-group>
+
+          @if (usesPassword) {
+            <div class="row mt-2">
+              <div class="col-12 col-md-6">
+                <mat-form-field appearance="outline">
+                  <mat-label>Senha</mat-label>
+                  <input
+                    matInput
+                    type="password"
+                    formControlName="password"
+                    autocomplete="new-password"
+                  />
+                  <mat-hint>Mínimo de 8 caracteres</mat-hint>
+                  @if (form.controls.password.hasError('required')) {
+                    <mat-error>Informe a senha</mat-error>
+                  } @else if (form.controls.password.hasError('minlength')) {
+                    <mat-error>A senha precisa ter pelo menos 8 caracteres</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+          }
+
+          <p class="note">
+            Se este email já tem conta no Skolaris (em outra escola, ou nesta como professor ou
+            responsável), a pessoa só ganha os perfis escolhidos e continua usando a senha que já
+            tem.
+          </p>
+        }
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button matButton type="button" class="w-20" routerLink="/users">Cancelar</button>
+          <button mat-flat-button class="w-20" type="submit" [disabled]="saving()">
+            {{ id ? 'Salvar' : 'Criar usuário' }}
+            <mat-icon>send</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</main>

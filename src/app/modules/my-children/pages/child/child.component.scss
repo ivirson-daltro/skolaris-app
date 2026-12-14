@@ -1,0 +1,71 @@
+.top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.5rem;
+
+  .title {
+    font-size: 26px;
+    font-weight: 600;
+    margin: 0;
+  }
+}
+
+.tab-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 1rem 0;
+
+  .year-field {
+    width: 140px;
+  }
+}
+
+.tuition-card {
+  margin-top: 1rem;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.fees {
+  width: 100%;
+
+  th,
+  td {
+    padding: 10px 12px;
+    text-align: left;
+  }
+
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .small {
+    display: block;
+    font-size: 12px;
+    color: var(--color-on-surface-variant);
+  }
+}
+
+.muted {
+  color: var(--color-on-surface-variant);
+}
+
+.note {
+  font-size: 13px;
+  margin-top: 0.75rem;
+}
+
+@media print {
+  /* Na impressão, só o boletim: sem abas nem mensalidades. */
+  :host ::ng-deep .mat-mdc-tab-header {
+    display: none;
+  }
+}

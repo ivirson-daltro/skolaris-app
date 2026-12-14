@@ -1,0 +1,230 @@
+<header class="header">
+  <div class="header-row">
+    <div>
+      <h1 class="title">Mensalidades</h1>
+      <p class="subtitle">Gere, acompanhe e dê baixa nas mensalidades dos alunos.</p>
+    </div>
+    <div class="header-actions">
+      <button matButton="outlined" type="button" (click)="openForm()">
+        <mat-icon>add</mat-icon>
+        Nova mensalidade
+      </button>
+      <button mat-flat-button type="button" (click)="openBatch()">
+        <mat-icon>playlist_add</mat-icon>
+        Gerar em lote
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-content pt-4">
+      <div class="filters">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f-year">
+          <mat-label>Ano</mat-label>
+          <mat-select [formControl]="year">
+            @for (y of years; track y) {
+              <mat-option [value]="y">{{ y }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f-month">
+          <mat-label>Mês de referência</mat-label>
+          <mat-select [formControl]="monthNumber">
+            <mat-option [value]="null">Ano inteiro</mat-option>
+            @for (name of monthNames; track name; let i = $index) {
+              <mat-option [value]="i + 1">{{ name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f-status">
+          <mat-label>Situação</mat-label>
+          <mat-select [formControl]="status">
+            @for (option of situationOptions; track option.value) {
+              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f-class">
+          <mat-label>Turma</mat-label>
+          <mat-select [formControl]="classId">
+            <mat-option [value]="null">Todas</mat-option>
+            @for (item of classes(); track item.id) {
+              <mat-option [value]="item.id">{{ item.name }} ({{ item.schoolYear }})</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="f-search">
+          <mat-label>Aluno</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput [formControl]="search" placeholder="Nome do aluno" />
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+
+  @if (data(); as current) {
+    <div class="summary">
+      @for (key of summaryOrder; track key) {
+        <button
+          type="button"
+          class="summary-card"
+          [class]="key"
+          [class.selected]="status.value === key"
+          (click)="showSituation(key)"
+        >
+          <span class="summary-label">{{ situationLabels[key] }}s</span>
+          <span class="summary-amount">{{ money(current.summary[key].amount) }}</span>
+          <span class="summary-count">
+            {{ current.summary[key].count }}
+            {{ current.summary[key].count === 1 ? 'mensalidade' : 'mensalidades' }}
+          </span>
+        </button>
+      }
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <mat-icon class="me-2">receipt_long</mat-icon>
+          {{ periodLabel() }}
+        </h2>
+      </div>
+      <div class="card-content pt-2">
+        @if (!current.items.length) {
+          <div class="empty">
+            <mat-icon>receipt_long</mat-icon>
+            <p>Nenhuma mensalidade com esses filtros.</p>
+            @if (
+              !current.summary.pending.count &&
+              !current.summary.paid.count &&
+              !current.summary.late.count
+            ) {
+              <button mat-flat-button type="button" (click)="openBatch()">
+                <mat-icon>playlist_add</mat-icon>
+                Gerar mensalidades em lote
+              </button>
+            }
+          </div>
+        } @else {
+          <div class="table-wrapper">
+            <table class="app-table table-striped fees">
+              <thead>
+                <tr>
+                  <th>Aluno</th>
+                  <th>Referência</th>
+                  <th>Vencimento</th>
+                  <th class="num">Valor</th>
+                  <th>Situação</th>
+                  <th>Pagamento</th>
+                  <th class="actions"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (fee of current.items; track fee.id) {
+                  <tr>
+                    <td>
+                      <span class="student">{{ fee.student.name }}</span>
+                      @if (fee.student.class) {
+                        <span class="muted">{{ fee.student.class.name }}</span>
+                      }
+                      @if (fee.description) {
+                        <span class="muted">{{ fee.description }}</span>
+                      }
+                    </td>
+                    <td>{{ month(fee.referenceMonth) }}</td>
+                    <td>{{ date(fee.dueDate) }}</td>
+                    <td class="num">{{ money(fee.amount) }}</td>
+                    <td>
+                      <span class="badge" [class]="badgeClass(fee.situation)">
+                        {{ situationLabels[fee.situation] }}
+                      </span>
+                    </td>
+                    <td>
+                      @if (fee.status === 'PAID') {
+                        {{ date(fee.paymentDate) }}
+                        <span class="muted">
+                          {{ money(fee.paidAmount) }}
+                          @if (fee.paymentMethod) {
+                            · {{ methodLabels[fee.paymentMethod] }}
+                          }
+                        </span>
+                      } @else if (fee.status === 'CANCELED' && fee.cancelReason) {
+                        <span class="muted">{{ fee.cancelReason }}</span>
+                      } @else {
+                        —
+                      }
+                    </td>
+                    <td class="actions">
+                      @if (fee.status === 'PENDING') {
+                        <button
+                          mat-icon-button
+                          type="button"
+                          (click)="pay(fee)"
+                          matTooltip="Registrar pagamento"
+                        >
+                          <mat-icon class="text-success">paid</mat-icon>
+                        </button>
+                      }
+                      <button
+                        mat-icon-button
+                        type="button"
+                        [matMenuTriggerFor]="menu"
+                        aria-label="Mais ações"
+                      >
+                        <mat-icon>more_vert</mat-icon>
+                      </button>
+                      <mat-menu #menu="matMenu" xPosition="before">
+                        @switch (fee.status) {
+                          @case ('PENDING') {
+                            <button mat-menu-item (click)="pay(fee)">
+                              <mat-icon>paid</mat-icon>
+                              Registrar pagamento
+                            </button>
+                            <button mat-menu-item (click)="openForm(fee)">
+                              <mat-icon>edit</mat-icon>
+                              Alterar
+                            </button>
+                            <button mat-menu-item disabled>
+                              <mat-icon>link</mat-icon>
+                              Link de cobrança (requer add-on)
+                            </button>
+                            <button mat-menu-item (click)="cancel(fee)">
+                              <mat-icon class="text-danger">block</mat-icon>
+                              Cancelar
+                            </button>
+                          }
+                          @case ('PAID') {
+                            <button mat-menu-item (click)="undoPayment(fee)">
+                              <mat-icon>undo</mat-icon>
+                              Desfazer pagamento
+                            </button>
+                          }
+                          @case ('CANCELED') {
+                            <button mat-menu-item (click)="reactivate(fee)">
+                              <mat-icon>restore</mat-icon>
+                              Reativar
+                            </button>
+                          }
+                        }
+                        <a
+                          mat-menu-item
+                          [routerLink]="['/audit']"
+                          [queryParams]="{ tableName: 'monthly_fees', recordId: fee.id }"
+                        >
+                          <mat-icon>history</mat-icon>
+                          Histórico
+                        </a>
+                      </mat-menu>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</main>

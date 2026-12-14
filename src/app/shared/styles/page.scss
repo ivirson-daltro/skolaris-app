@@ -1,0 +1,34 @@
+// Cabeçalho padrão das telas: título, subtítulo e ações.
+.header {
+  margin-bottom: var(--spacing-margin-desktop);
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .title {
+    font-size: 32px;
+    font-weight: 600;
+    margin-bottom: 0;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--color-on-surface-variant);
+    margin-bottom: 0;
+  }
+}
+
+.muted {
+  color: var(--color-on-surface-variant);
+}

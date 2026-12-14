@@ -1,0 +1,175 @@
+<header class="header">
+  <div class="back-link" routerLink="/students">
+    <mat-icon>arrow_back</mat-icon>
+    <span>ALUNOS</span>
+  </div>
+  <div class="d-flex align-items-center justify-content-between gap-2">
+    <h1 class="title">{{ id ? 'Editar Aluno' : 'Cadastrar Novo Aluno' }}</h1>
+    @if (id) {
+      <a
+        mat-stroked-button
+        routerLink="/audit"
+        [queryParams]="{ tableName: 'students', recordId: id }"
+      >
+        <mat-icon>history</mat-icon>
+        Histórico
+      </a>
+    }
+  </div>
+  <p class="subtitle">Preencha os dados abaixo para {{ id ? 'editar' : 'cadastrar' }} um aluno.</p>
+</header>
+
+<main>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <mat-icon>person</mat-icon>
+          Dados do Aluno
+        </h2>
+      </div>
+      <div class="card-content">
+        <div class="row">
+          <div class="col-12 col-md-6">
+            <mat-form-field appearance="outline">
+              <mat-label>Nome completo</mat-label>
+              <input matInput formControlName="name" />
+              @if (form.controls.name.hasError('required')) {
+                <mat-error>Nome é obrigatório</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-3">
+            <mat-form-field appearance="outline">
+              <mat-label>Data de nascimento</mat-label>
+              <input matInput type="date" formControlName="birthDate" />
+              @if (form.controls.birthDate.hasError('required')) {
+                <mat-error>Data de nascimento é obrigatória</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-3">
+            <mat-form-field appearance="outline">
+              <mat-label>CPF</mat-label>
+              <input matInput formControlName="cpf" appMask="cpf" placeholder="000.000.000-00" />
+              @if (form.controls.cpf.hasError('pattern')) {
+                <mat-error>CPF deve ter 11 dígitos</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="col-12 col-md-3">
+            <mat-form-field appearance="outline">
+              <mat-label>RG</mat-label>
+              <input matInput formControlName="rg" />
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-3">
+            <mat-form-field appearance="outline">
+              <mat-label>Telefone</mat-label>
+              <input
+                matInput
+                formControlName="phone"
+                appMask="phone"
+                placeholder="(00) 0 0000-0000"
+              />
+              @if (form.controls.phone.hasError('pattern')) {
+                <mat-error>Telefone incompleto</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-6">
+            <mat-form-field appearance="outline">
+              <mat-label>Email</mat-label>
+              <input matInput type="email" formControlName="email" />
+              @if (form.controls.email.hasError('email')) {
+                <mat-error>Email inválido</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="col-12">
+            <mat-form-field appearance="outline">
+              <mat-label>Endereço</mat-label>
+              <input matInput formControlName="address" />
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <mat-icon>badge</mat-icon>
+          Matrícula
+        </h2>
+      </div>
+      <div class="card-content">
+        <div class="row">
+          <div class="col-12 col-md-4">
+            <mat-form-field appearance="outline">
+              <mat-label>Número de matrícula</mat-label>
+              <input matInput formControlName="enrollmentCode" />
+              @if (!id) {
+                <mat-hint>Deixe vazio para gerar automaticamente</mat-hint>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-4">
+            <mat-form-field appearance="outline">
+              <mat-label>Data da matrícula</mat-label>
+              <input matInput type="date" formControlName="registrationDate" />
+              @if (!id) {
+                <mat-hint>Vazio: hoje</mat-hint>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-4">
+            <mat-form-field appearance="outline">
+              <mat-label>Turma</mat-label>
+              <mat-select formControlName="classId">
+                <mat-option [value]="null">Sem turma</mat-option>
+                @for (item of classOptions(); track item.id) {
+                  <mat-option [value]="item.id">{{ item.name }} ({{ item.schoolYear }})</mat-option>
+                }
+              </mat-select>
+              @if (!classOptions().length) {
+                <mat-hint>Nenhuma turma ativa. Cadastre em Turmas.</mat-hint>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <mat-icon>family_restroom</mat-icon>
+          Responsáveis
+        </h2>
+        <p class="card-subtitle">
+          Quem acompanha o aluno. Para incluir alguém que não está na lista, cadastre primeiro em
+          <a routerLink="/guardians/create">Responsáveis</a>.
+        </p>
+      </div>
+      <div class="card-content">
+        <app-link-list
+          [rows]="form.controls.guardians"
+          [options]="guardianOptions()"
+          personLabel="Responsável"
+          emptyText="Nenhum responsável vinculado."
+        />
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button matButton type="button" class="w-20" routerLink="/students">Cancelar</button>
+          <button mat-flat-button class="w-20" type="submit" [disabled]="form.invalid">
+            {{ id ? 'Atualizar' : 'Cadastrar' }} Aluno
+            <mat-icon>send</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</main>

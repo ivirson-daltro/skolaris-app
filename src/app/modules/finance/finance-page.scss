@@ -1,0 +1,142 @@
+// Estilos comuns das telas do financeiro.
+.header {
+  margin-bottom: var(--spacing-margin-desktop);
+
+  .header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .title {
+    font-size: 32px;
+    font-weight: 600;
+    margin-bottom: 0;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--color-on-surface-variant);
+    margin-bottom: 0;
+  }
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+
+  mat-form-field {
+    flex: 1 1 160px;
+  }
+
+  .grow {
+    flex: 3 1 240px;
+  }
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+
+  th,
+  td {
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  .num {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .actions {
+    text-align: right;
+    white-space: nowrap;
+    width: 1%;
+  }
+
+  .main {
+    display: block;
+    font-weight: 500;
+  }
+
+  .muted {
+    display: block;
+    font-size: 12px;
+    color: var(--color-on-surface-variant);
+  }
+}
+
+.income {
+  color: #2e7d32;
+}
+
+.expense {
+  color: #c62828;
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--color-on-surface-variant);
+
+  > mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin: 1rem 0;
+
+  @media (max-width: 900px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border-subtle);
+  border-left: 4px solid var(--accent, var(--color-border-subtle));
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+
+  .label {
+    font-size: 13px;
+    color: var(--color-on-surface-variant);
+  }
+
+  .value {
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--color-on-surface-variant);
+  }
+}

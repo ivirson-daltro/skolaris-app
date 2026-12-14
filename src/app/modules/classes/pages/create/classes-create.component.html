@@ -1,0 +1,110 @@
+<header class="header">
+  <div class="back-link" routerLink="/classes">
+    <mat-icon>arrow_back</mat-icon>
+    <span>TURMAS</span>
+  </div>
+  <div class="d-flex align-items-center justify-content-between gap-2">
+    <h1 class="title">{{ id ? 'Editar Turma' : 'Cadastrar Nova Turma' }}</h1>
+    @if (id) {
+      <a
+        mat-stroked-button
+        routerLink="/audit"
+        [queryParams]="{ tableName: 'classes', recordId: id }"
+      >
+        <mat-icon>history</mat-icon>
+        Histórico
+      </a>
+    }
+  </div>
+  <p class="subtitle">Preencha os dados abaixo para {{ id ? 'editar' : 'criar' }} uma turma.</p>
+</header>
+
+<main>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <mat-icon>account_balance</mat-icon>
+          Dados da Turma
+        </h2>
+      </div>
+      <div class="card-content">
+        <div class="row">
+          <div class="col-12 col-md-4">
+            <mat-form-field appearance="outline">
+              <mat-label>Nome da Turma</mat-label>
+              <input matInput formControlName="name" placeholder="Ex.: 1º Ano A" />
+              @if (form.controls.name.hasError('required')) {
+                <mat-error>Nome da Turma é obrigatório</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="col-6 col-md-2">
+            <mat-form-field appearance="outline">
+              <mat-label>Série</mat-label>
+              <input type="number" matInput formControlName="grade" min="0" />
+              @if (form.controls.grade.hasError('required')) {
+                <mat-error>Série é obrigatória</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="col-6 col-md-2">
+            <mat-form-field appearance="outline">
+              <mat-label>Ano letivo</mat-label>
+              <input type="number" matInput formControlName="schoolYear" />
+              @if (form.controls.schoolYear.hasError('required')) {
+                <mat-error>Ano letivo é obrigatório</mat-error>
+              } @else if (form.controls.schoolYear.invalid) {
+                <mat-error>Ano inválido</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="col-12 col-md-4">
+            <mat-form-field appearance="outline">
+              <mat-label>Turno</mat-label>
+              <mat-select formControlName="shiftId">
+                @for (shift of shifts(); track shift.id) {
+                  <mat-option [value]="shift.id">{{ shift.name }}</mat-option>
+                }
+              </mat-select>
+              @if (form.controls.shiftId.hasError('required')) {
+                <mat-error>Turno é obrigatório</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <mat-form-field appearance="outline">
+              <mat-label>Professor regente</mat-label>
+              <mat-select formControlName="homeroomTeacherId">
+                <mat-option [value]="null">Sem regente</mat-option>
+                @for (teacher of teachers(); track teacher.id) {
+                  <mat-option [value]="teacher.id">{{ teacher.name }}</mat-option>
+                }
+              </mat-select>
+              <mat-hint>
+                Responsável pela turma (educação infantil). No fundamental, defina um professor por
+                disciplina abaixo.
+              </mat-hint>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <button matButton type="button" class="w-20" routerLink="/classes">Cancelar</button>
+          <button mat-flat-button class="w-20" type="submit">
+            {{ id ? 'Atualizar' : 'Criar' }} Turma
+            <mat-icon>send</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  @if (id) {
+    <app-class-assignments [classId]="id" />
+  }
+</main>

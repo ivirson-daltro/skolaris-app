@@ -1,0 +1,225 @@
+<header class="header">
+  <div class="back-link" routerLink="/teachers">
+    <mat-icon>arrow_back</mat-icon>
+    <span>PROFESSORES</span>
+  </div>
+  <div class="d-flex align-items-center justify-content-between gap-2">
+    <h1 class="title">{{ id ? 'Editar Professor' : 'Cadastrar Novo Professor' }}</h1>
+    @if (id) {
+      <a
+        mat-stroked-button
+        routerLink="/audit"
+        [queryParams]="{ tableName: 'teachers', recordId: id }"
+      >
+        <mat-icon>history</mat-icon>
+        Histórico
+      </a>
+    }
+  </div>
+  <p class="subtitle">
+    Preencha os dados abaixo para {{ id ? 'editar' : 'cadastrar' }} um professor.
+  </p>
+</header>
+
+<main>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <mat-icon>person</mat-icon>
+          Dados do Professor
+        </h2>
+      </div>
+      <div class="card-content">
+        <div class="row">
+          <div class="col-12 col-md-6">
+            <mat-form-field appearance="outline">
+              <mat-label>Nome completo</mat-label>
+              <input matInput formControlName="name" />
+              @if (form.controls.name.hasError('required')) {
+                <mat-error>Nome é obrigatório</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-3">
+            <mat-form-field appearance="outline">
+              <mat-label>CPF</mat-label>
+              <input matInput formControlName="cpf" appMask="cpf" placeholder="000.000.000-00" />
+              @if (form.controls.cpf.hasError('required')) {
+                <mat-error>CPF é obrigatório</mat-error>
+              } @else if (form.controls.cpf.hasError('pattern')) {
+                <mat-error>CPF deve ter 11 dígitos</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-3">
+            <mat-form-field appearance="outline">
+              <mat-label>RG</mat-label>
+              <input matInput formControlName="rg" />
+            </mat-form-field>
+          </div>
+
+          <div class="col-12 col-md-6">
+            <mat-form-field appearance="outline">
+              <mat-label>Email</mat-label>
+              <input matInput type="email" formControlName="email" />
+              <mat-hint>Usado também para o acesso ao sistema</mat-hint>
+              @if (form.controls.email.hasError('required')) {
+                <mat-error>Email é obrigatório</mat-error>
+              } @else if (form.controls.email.hasError('email')) {
+                <mat-error>Email inválido</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-3">
+            <mat-form-field appearance="outline">
+              <mat-label>Telefone</mat-label>
+              <input
+                matInput
+                formControlName="phone"
+                appMask="phone"
+                placeholder="(00) 0 0000-0000"
+              />
+              @if (form.controls.phone.hasError('pattern')) {
+                <mat-error>Telefone incompleto</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-3">
+            <mat-form-field appearance="outline">
+              <mat-label>Data de nascimento</mat-label>
+              <input matInput type="date" formControlName="birthDate" />
+            </mat-form-field>
+          </div>
+
+          <div class="col-12">
+            <mat-form-field appearance="outline">
+              <mat-label>Endereço</mat-label>
+              <input matInput formControlName="address" />
+            </mat-form-field>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <mat-icon>menu_book</mat-icon>
+          Formação e Disciplinas
+        </h2>
+      </div>
+      <div class="card-content">
+        <div class="row">
+          <div class="col-12 col-md-4">
+            <mat-form-field appearance="outline">
+              <mat-label>Formação</mat-label>
+              <mat-select formControlName="degree">
+                <mat-option value="">—</mat-option>
+                @for (degree of degrees; track degree) {
+                  <mat-option [value]="degree">{{ degree }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-8">
+            <mat-form-field appearance="outline">
+              <mat-label>Área de atuação</mat-label>
+              <input matInput formControlName="expertise" placeholder="Ex.: Ciências Exatas" />
+            </mat-form-field>
+          </div>
+
+          <div class="col-12">
+            <mat-form-field appearance="outline">
+              <mat-label>Disciplinas que leciona</mat-label>
+              <mat-select formControlName="subjectIds" multiple>
+                @for (subject of subjects(); track subject.id) {
+                  <mat-option [value]="subject.id">{{ subject.name }}</mat-option>
+                }
+              </mat-select>
+              @if (!subjects().length) {
+                <mat-hint>Nenhuma disciplina cadastrada. Cadastre em Disciplinas.</mat-hint>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <button matButton type="button" class="w-20" routerLink="/teachers">Cancelar</button>
+          <button mat-flat-button class="w-20" type="submit" [disabled]="form.invalid">
+            {{ id ? 'Atualizar' : 'Cadastrar' }} Professor
+            <mat-icon>send</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  @if (teacher(); as current) {
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">
+          <mat-icon>key</mat-icon>
+          Acesso ao Sistema
+        </h2>
+        <p class="card-subtitle">O professor entra com o email {{ current.email }}.</p>
+      </div>
+      <div class="card-content">
+        @if (current.userId) {
+          <div class="access-status">
+            <mat-icon class="text-success">verified_user</mat-icon>
+            Este professor tem acesso ao sistema.
+          </div>
+          <div class="d-flex justify-content-end">
+            <button matButton type="button" (click)="revokeAccess()">
+              <mat-icon>person_off</mat-icon>
+              Remover acesso
+            </button>
+          </div>
+        } @else if (!current.active) {
+          <div class="access-status">
+            <mat-icon>info</mat-icon>
+            Ative o professor para dar acesso ao sistema.
+          </div>
+        } @else {
+          <div class="access-status">
+            <mat-icon>lock</mat-icon>
+            Este professor ainda não tem acesso ao sistema.
+          </div>
+
+          @if (settingPassword()) {
+            <div class="row">
+              <div class="col-12 col-md-6">
+                <mat-form-field appearance="outline">
+                  <mat-label>Senha inicial</mat-label>
+                  <input matInput type="password" [formControl]="accessPassword" />
+                  <mat-hint>Mínimo de 8 caracteres. Informe ao professor.</mat-hint>
+                  @if (accessPassword.hasError('minlength')) {
+                    <mat-error>Mínimo de 8 caracteres</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+              <button matButton type="button" (click)="settingPassword.set(false)">Cancelar</button>
+              <button mat-flat-button type="button" (click)="createWithPassword()">
+                Criar acesso
+              </button>
+            </div>
+          } @else {
+            <div class="d-flex justify-content-end gap-2">
+              <button matButton type="button" (click)="settingPassword.set(true)">
+                <mat-icon>password</mat-icon>
+                Definir senha
+              </button>
+              <button mat-flat-button type="button" (click)="sendInvite()">
+                <mat-icon>mail</mat-icon>
+                Enviar convite por email
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  }
+</main>

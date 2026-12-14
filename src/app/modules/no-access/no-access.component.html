@@ -1,0 +1,48 @@
+<main class="no-access">
+  <div class="panel">
+    <app-logo
+      lightSrc="images/logo.svg"
+      darkSrc="images/logo4.svg"
+      alt="Skolaris"
+      cssClass="logo"
+    />
+
+    <mat-icon class="icon">{{ forbidden() ? 'lock' : 'person_off' }}</mat-icon>
+
+    @if (forbidden()) {
+      <h1>Você não tem acesso a esta página</h1>
+      <p>
+        Seu perfil não permite abrir esta área. Se precisar dela, fale com a administração da
+        escola.
+      </p>
+      <div class="actions">
+        <a mat-flat-button [routerLink]="home">
+          <mat-icon>home</mat-icon>
+          Ir para o início
+        </a>
+      </div>
+    } @else if (user) {
+      <h1>Sua conta não está liberada em nenhuma escola</h1>
+      <p>
+        Você entrou como <strong>{{ user.email }}</strong
+        >, mas esta conta não tem acesso ativo a uma escola. Peça à administração da escola para
+        liberar o seu acesso.
+      </p>
+      <div class="actions">
+        <button mat-flat-button (click)="logout()">
+          <mat-icon>logout</mat-icon>
+          Sair e entrar com outra conta
+        </button>
+      </div>
+    } @else {
+      <h1>Sessão encerrada</h1>
+      <p>Entre novamente para continuar.</p>
+      <div class="actions">
+        <a mat-flat-button routerLink="/auth/login">
+          <mat-icon>login</mat-icon>
+          Entrar
+        </a>
+      </div>
+    }
+  </div>
+</main>

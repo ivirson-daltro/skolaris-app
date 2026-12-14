@@ -1,0 +1,72 @@
+<header class="header">
+  <div class="row">
+    <div class="col-12 col-md-6">
+      <h1 class="title">Turnos</h1>
+      <p class="subtitle">Veja e gerencie todos os turnos cadastrados.</p>
+    </div>
+    <div class="col-12 col-md-6 d-flex align-items-center justify-content-end">
+      <button mat-flat-button [routerLink]="['/shifts/create']">
+        <mat-icon>add</mat-icon>
+        Novo turno
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title"><mat-icon fontIcon="schedule" class="me-2"></mat-icon> Turnos</h2>
+        </div>
+        <div class="card-content pt-4">
+          <table mat-table [dataSource]="dataSource" matSort class="app-table table-striped">
+            <!-- Name Column -->
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Nome do Turno</th>
+              <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+            </ng-container>
+
+            <!-- Active Column -->
+            <ng-container matColumnDef="active">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Ativo</th>
+              <td mat-cell *matCellDef="let row">
+                <span
+                  class="badge"
+                  [ngClass]="{ 'badge-success': row.active, 'badge-danger': !row.active }"
+                >
+                  {{ row.active ? 'Ativo' : 'Inativo' }}
+                </span>
+              </td>
+            </ng-container>
+
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef mat-sort-header>Ações</th>
+              <td mat-cell *matCellDef="let row">
+                <button mat-icon-button [routerLink]="['/shifts', row.id, 'edit']">
+                  <mat-icon>edit</mat-icon>
+                </button>
+
+                <button mat-icon-button (click)="toggleActive(row.id, row.active)">
+                  <mat-icon
+                    [ngClass]="{ 'text-danger': row.active, 'text-success': !row.active }"
+                    >{{ row.active ? 'cancel' : 'check_circle' }}</mat-icon
+                  >
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell" colspan="4">Nenhum turno encontrado.</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

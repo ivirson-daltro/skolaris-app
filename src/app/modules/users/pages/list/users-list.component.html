@@ -1,0 +1,105 @@
+<header class="header">
+  <div class="row">
+    <div class="col-12 col-md-6">
+      <h1 class="title">Usuários</h1>
+      <p class="subtitle">Quem acessa o sistema nesta escola e com qual perfil.</p>
+    </div>
+    <div class="col-12 col-md-6 d-flex align-items-center justify-content-end">
+      <button mat-flat-button [routerLink]="['/users/create']">
+        <mat-icon>person_add</mat-icon>
+        Novo usuário
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-header">
+      <h2 class="card-title"><mat-icon class="me-2">manage_accounts</mat-icon> Usuários</h2>
+    </div>
+    <div class="card-content pt-4">
+      <table mat-table [dataSource]="dataSource" class="app-table table-striped">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>Nome</th>
+          <td mat-cell *matCellDef="let row">
+            {{ row.name }}
+            @if (row.id === currentUserId) {
+              <span class="badge badge-info ms-1">Você</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="email">
+          <th mat-header-cell *matHeaderCellDef>Email</th>
+          <td mat-cell *matCellDef="let row">{{ row.email }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="role">
+          <th mat-header-cell *matHeaderCellDef>Perfis</th>
+          <td mat-cell *matCellDef="let row">{{ roleNames(row) }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Acesso</th>
+          <td mat-cell *matCellDef="let row">
+            @if (row.active) {
+              <span class="badge badge-success">Ativo</span>
+            } @else {
+              <span class="badge badge-danger">Desativado</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Ações</th>
+          <td mat-cell *matCellDef="let row">
+            @if (managedAt(row); as place) {
+              <button
+                mat-icon-button
+                [routerLink]="['/users', row.id, 'edit']"
+                matTooltip="Dar também o perfil de administrador ou financeiro"
+              >
+                <mat-icon>add_moderator</mat-icon>
+              </button>
+              <a
+                mat-icon-button
+                [routerLink]="place.route"
+                [matTooltip]="'O acesso é gerenciado em ' + place.label"
+              >
+                <mat-icon>open_in_new</mat-icon>
+              </a>
+            } @else {
+              <button mat-icon-button [routerLink]="['/users', row.id, 'edit']" matTooltip="Editar">
+                <mat-icon>edit</mat-icon>
+              </button>
+              @if (row.id !== currentUserId) {
+                <button
+                  mat-icon-button
+                  (click)="toggleActive(row)"
+                  [matTooltip]="row.active ? 'Desativar acesso' : 'Ativar acesso'"
+                >
+                  <mat-icon [class]="row.active ? 'text-danger' : 'text-success'">
+                    {{ row.active ? 'cancel' : 'check_circle' }}
+                  </mat-icon>
+                </button>
+                <button mat-icon-button (click)="remove(row)" matTooltip="Remover da escola">
+                  <mat-icon class="text-danger">person_remove</mat-icon>
+                </button>
+              }
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+            Nenhum usuário encontrado.
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</main>

@@ -1,0 +1,127 @@
+.header {
+  margin-bottom: var(--spacing-margin-desktop);
+
+  .title {
+    font-size: 32px;
+    font-weight: 600;
+    margin-bottom: 0;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--color-on-surface-variant);
+  }
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--color-on-surface-variant);
+
+  mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+.children {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 1rem;
+  align-items: start;
+
+  .card {
+    margin-bottom: 0;
+  }
+}
+
+.child-card.inactive {
+  opacity: 0.75;
+}
+
+.child-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+
+  .avatar {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 20px;
+    font-weight: 600;
+    background: var(--color-primary-item);
+    color: var(--color-on-surface);
+  }
+
+  .name {
+    font-size: 18px;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .meta {
+    margin: 0;
+    font-size: 13px;
+    color: var(--color-on-surface-variant);
+  }
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem 1rem;
+  margin: 0 0 1rem;
+
+  dt {
+    font-size: 12px;
+    color: var(--color-on-surface-variant);
+  }
+
+  dd {
+    margin: 0;
+    font-weight: 500;
+  }
+}
+
+.tuition {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 0.75rem;
+  border-radius: var(--radius-md);
+  background: var(--color-surface-variant);
+  font-size: 14px;
+
+  mat-icon {
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
+    color: var(--color-on-surface-variant);
+  }
+
+  &.late {
+    background: color-mix(in srgb, #d32f2f 10%, transparent);
+
+    mat-icon {
+      color: #d32f2f;
+    }
+  }
+}
+
+.links {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}

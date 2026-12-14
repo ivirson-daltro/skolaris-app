@@ -1,0 +1,127 @@
+.header {
+  margin-bottom: var(--spacing-margin-desktop);
+
+  .title {
+    font-size: 32px;
+    font-weight: 600;
+    margin-bottom: 0;
+  }
+
+  .subtitle {
+    font-size: 14px;
+    color: var(--color-on-surface-variant);
+  }
+}
+
+.selectors {
+  row-gap: 0.75rem;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.hint {
+  color: var(--color-on-surface-variant);
+  font-size: 0.85em;
+  margin-left: 0.35rem;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  color: var(--color-on-surface-variant);
+}
+
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--color-on-surface-variant);
+
+  mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+.sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.sheet {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 6px 10px;
+    border-bottom: 1px solid var(--color-outline-variant, rgba(0, 0, 0, 0.08));
+    text-align: left;
+  }
+
+  th {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--color-on-surface-variant);
+  }
+
+  .num {
+    width: 150px;
+    text-align: center;
+  }
+
+  .link {
+    width: 56px;
+    text-align: right;
+  }
+
+  tr.changed {
+    background: color-mix(in srgb, var(--color-primary, #00005c) 6%, transparent);
+  }
+
+  .student-name {
+    font-weight: 500;
+  }
+}
+
+.cell-input {
+  width: 96px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-outline, rgba(0, 0, 0, 0.3));
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+
+  &:focus {
+    outline: 2px solid var(--color-primary, #00005c);
+    outline-offset: -1px;
+  }
+
+  &.invalid {
+    border-color: var(--color-error, #b3261e);
+    color: var(--color-error, #b3261e);
+  }
+}
+
+.error-text {
+  color: var(--color-error, #b3261e);
+  font-size: 13px;
+  margin-top: 0.5rem;
+}
+
+.empty-text {
+  color: var(--color-on-surface-variant);
+}

@@ -1,0 +1,66 @@
+<header class="header">
+  <div class="row">
+    <div class="col-12 col-md-6">
+      <h1 class="title">Disciplinas</h1>
+      <p class="subtitle">Veja e gerencie as disciplinas da escola.</p>
+    </div>
+    <div class="col-12 col-md-6 d-flex align-items-center justify-content-end">
+      <button mat-flat-button [routerLink]="['/subjects/create']">
+        <mat-icon>add</mat-icon>
+        Nova disciplina
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <mat-icon fontIcon="menu_book" class="me-2"></mat-icon> Disciplinas
+          </h2>
+        </div>
+        <div class="card-content pt-4">
+          <table mat-table [dataSource]="dataSource" class="app-table table-striped">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Nome</th>
+              <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="workload">
+              <th mat-header-cell *matHeaderCellDef>Carga horária</th>
+              <td mat-cell *matCellDef="let row">
+                {{ row.workload ? row.workload + ' h' : '—' }}
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Ações</th>
+              <td mat-cell *matCellDef="let row">
+                <button
+                  mat-icon-button
+                  [routerLink]="['/subjects', row.id, 'edit']"
+                  aria-label="Editar"
+                >
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button mat-icon-button (click)="confirmDelete(row)" aria-label="Excluir">
+                  <mat-icon class="text-danger">delete</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell" colspan="3">Nenhuma disciplina cadastrada.</td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

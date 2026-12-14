@@ -1,0 +1,41 @@
+@for (row of rows().controls; track row; let i = $index) {
+  <div class="link-row" [formGroup]="row">
+    <mat-form-field appearance="outline" class="person" subscriptSizing="dynamic">
+      <mat-label>{{ personLabel() }}</mat-label>
+      <mat-select formControlName="id">
+        @for (option of optionsFor(i); track option.id) {
+          <mat-option [value]="option.id">
+            {{ option.label }}
+            @if (option.hint) {
+              <span class="hint">· {{ option.hint }}</span>
+            }
+            @if (option.inactive) {
+              <span class="hint">· inativo</span>
+            }
+          </mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="relationship" subscriptSizing="dynamic">
+      <mat-label>Parentesco</mat-label>
+      <input matInput formControlName="relationship" [matAutocomplete]="relAuto" maxlength="40" />
+      <mat-autocomplete #relAuto="matAutocomplete">
+        @for (relationship of relationships; track relationship) {
+          <mat-option [value]="relationship">{{ relationship }}</mat-option>
+        }
+      </mat-autocomplete>
+    </mat-form-field>
+
+    <button mat-icon-button type="button" (click)="remove(i)" matTooltip="Remover vínculo">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+} @empty {
+  <p class="empty">{{ emptyText() }}</p>
+}
+
+<button matButton type="button" (click)="add()">
+  <mat-icon>add</mat-icon>
+  Adicionar {{ personLabel().toLowerCase() }}
+</button>

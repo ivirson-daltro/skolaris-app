@@ -1,0 +1,88 @@
+<article class="card report">
+  <div class="card-content">
+    <header class="report-header">
+      <div>
+        <p class="school">{{ report().school.name }}</p>
+        <h1 class="title">Boletim escolar · {{ report().schoolYear }}</h1>
+      </div>
+      <dl class="info">
+        <div>
+          <dt>Aluno</dt>
+          <dd>
+            {{ report().student.name }}
+            @if (!report().student.active) {
+              <span class="badge badge-warning ms-1">Inativo</span>
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>Matrícula</dt>
+          <dd>{{ report().student.enrollmentCode }}</dd>
+        </div>
+        <div>
+          <dt>Turma</dt>
+          <dd>{{ report().class?.name ?? '—' }}</dd>
+        </div>
+      </dl>
+    </header>
+
+    @if (!report().periods.length) {
+      <p class="empty-text">
+        Não há períodos de avaliação cadastrados em {{ report().schoolYear }}.
+      </p>
+    } @else if (!report().subjects.length) {
+      <p class="empty-text">Nenhuma disciplina com lançamento em {{ report().schoolYear }}.</p>
+    } @else {
+      <div class="table-wrapper">
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th class="subject">Disciplina</th>
+              @for (period of report().periods; track period.id) {
+                <th class="num">{{ period.name }}</th>
+              }
+              <th class="num total">Média</th>
+              <th class="num total">Frequência</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (line of report().subjects; track line.subject.id) {
+              <tr>
+                <td class="subject">{{ line.subject.name }}</td>
+                @for (mark of line.marks; track mark.periodId) {
+                  <td class="num">
+                    <span class="grade">{{ grade(mark.grade) }}</span>
+                    @if (mark.attendance !== null) {
+                      <span class="attendance">{{ percent(mark.attendance) }}</span>
+                    }
+                  </td>
+                }
+                <td class="num total">
+                  {{ grade(line.average) }}
+                </td>
+                <td class="num total">
+                  {{ percent(line.attendance) }}
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td class="subject" [attr.colspan]="report().periods.length + 1">Geral</td>
+              <td class="num total">
+                {{ grade(report().overall.average) }}
+              </td>
+              <td class="num total">
+                {{ percent(report().overall.attendance) }}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p class="legend">
+        Em cada período: nota (0 a 10) e, abaixo, a frequência. Médias simples dos períodos com
+        lançamento.
+      </p>
+    }
+  </div>
+</article>

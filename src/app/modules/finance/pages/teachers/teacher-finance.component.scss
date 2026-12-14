@@ -1,0 +1,24 @@
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.section-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.no-contract {
+  color: var(--color-on-surface-variant);
+  font-style: italic;
+}
+
+.late-count {
+  color: #c62828;
+  font-size: 12px;
+  display: block;
+}

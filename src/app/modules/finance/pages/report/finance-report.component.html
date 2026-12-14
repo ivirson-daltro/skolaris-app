@@ -1,0 +1,166 @@
+<header class="header">
+  <div class="header-row">
+    <div>
+      <h1 class="title">Relatório financeiro</h1>
+      <p class="subtitle">Entradas e saídas do ano, mês a mês e por categoria.</p>
+    </div>
+    <div class="header-actions">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Ano</mat-label>
+        <mat-select [formControl]="year">
+          @for (y of years; track y) {
+            <mat-option [value]="y">{{ y }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <button matButton="outlined" type="button" (click)="exportCsv()" [disabled]="!report()">
+        <mat-icon>download</mat-icon>
+        Exportar CSV
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  @if (report(); as r) {
+    <div class="stats">
+      <div class="stat" style="--accent: #2e7d32">
+        <span class="label">Entradas em {{ r.year }}</span>
+        <span class="value income">{{ money(r.totals.income) }}</span>
+      </div>
+      <div class="stat" style="--accent: #c62828">
+        <span class="label">Saídas em {{ r.year }}</span>
+        <span class="value expense">{{ money(r.totals.expense) }}</span>
+      </div>
+      <div class="stat" style="--accent: #1e88e5">
+        <span class="label">Resultado do ano</span>
+        <span class="value" [class.expense]="r.totals.balance < 0">{{
+          money(r.totals.balance)
+        }}</span>
+      </div>
+      <div class="stat" style="--accent: #f9a825">
+        <span class="label">Em aberto hoje</span>
+        <span class="hint">
+          <a class="open-link" routerLink="/tuition">A receber: {{ money(r.open.receivable) }}</a>
+        </span>
+        <span class="hint">
+          <a class="open-link" routerLink="/finance/payables"
+            >Contas: {{ money(r.open.payable) }}</a
+          >
+        </span>
+        <span class="hint">
+          <a class="open-link" routerLink="/finance/teachers">
+            Professores: {{ money(r.open.teacherPayments) }}
+          </a>
+        </span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title"><mat-icon class="me-2">bar_chart</mat-icon> Mês a mês</h2>
+      </div>
+      <div class="card-content pt-2">
+        <div class="legend">
+          <span class="l-income">Entradas</span><span class="l-expense">Saídas</span>
+        </div>
+        <div class="table-wrapper">
+          <table class="app-table table-striped data-table">
+            <thead>
+              <tr>
+                <th>Mês</th>
+                <th class="num">Entradas</th>
+                <th class="num">Saídas</th>
+                <th class="num">Saldo do mês</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (m of r.months; track m.month) {
+                <tr>
+                  <td>{{ month(m.month) }}</td>
+                  <td class="num income">{{ money(m.income) }}</td>
+                  <td class="num expense">{{ money(m.expense) }}</td>
+                  <td class="num" [class.expense]="m.balance < 0">{{ money(m.balance) }}</td>
+                  <td>
+                    <div
+                      class="bars"
+                      [attr.aria-label]="
+                        'Entradas ' + money(m.income) + ', saídas ' + money(m.expense)
+                      "
+                    >
+                      <div class="bar bar-income" [style.width]="width(m.income)"></div>
+                      <div class="bar bar-expense" [style.width]="width(m.expense)"></div>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+            <tfoot>
+              <tr>
+                <th>Total</th>
+                <th class="num income">{{ money(r.totals.income) }}</th>
+                <th class="num expense">{{ money(r.totals.expense) }}</th>
+                <th class="num" [class.expense]="r.totals.balance < 0">
+                  {{ money(r.totals.balance) }}
+                </th>
+                <th></th>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="categories mt-3">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <mat-icon class="me-2 text-success">south_west</mat-icon> Entradas por categoria
+          </h2>
+        </div>
+        <div class="card-content pt-2">
+          @if (!incomeCategories().length) {
+            <p class="muted">Nenhuma entrada no ano.</p>
+          } @else {
+            <table class="app-table data-table">
+              <tbody>
+                @for (c of incomeCategories(); track c.category) {
+                  <tr>
+                    <td>{{ c.category }}</td>
+                    <td class="num">{{ money(c.amount) }}</td>
+                    <td class="num muted">{{ share(c.amount, r.totals.income) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <mat-icon class="me-2 text-danger">north_east</mat-icon> Saídas por categoria
+          </h2>
+        </div>
+        <div class="card-content pt-2">
+          @if (!expenseCategories().length) {
+            <p class="muted">Nenhuma saída no ano.</p>
+          } @else {
+            <table class="app-table data-table">
+              <tbody>
+                @for (c of expenseCategories(); track c.category) {
+                  <tr>
+                    <td>{{ c.category }}</td>
+                    <td class="num">{{ money(c.amount) }}</td>
+                    <td class="num muted">{{ share(c.amount, r.totals.expense) }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          }
+        </div>
+      </div>
+    </div>
+  }
+</main>

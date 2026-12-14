@@ -1,0 +1,125 @@
+<div class="invite-container">
+  <app-logo lightSrc="images/logo.svg" darkSrc="images/logo4.svg" alt="Skolaris" cssClass="logo" />
+
+  <div class="invite-card">
+    @if (loading()) {
+      <p class="invite-text text-center">Carregando convite…</p>
+    } @else if (error()) {
+      <div class="invite-header">
+        <mat-icon class="invite-icon">link_off</mat-icon>
+        <h1 class="invite-title">Convite indisponível</h1>
+        <p class="invite-text">{{ error() }}</p>
+      </div>
+      <a mat-flat-button class="w-100" routerLink="/auth/login">Ir para o login</a>
+    } @else if (invitation(); as invite) {
+      <div class="invite-header">
+        <mat-icon class="invite-icon">mail</mat-icon>
+        <h1 class="invite-title">Você foi convidado!</h1>
+        <p class="invite-text">
+          Olá, {{ invite.contactName }}. Aceite para criar a escola no Skolaris e ser o
+          administrador dela.
+        </p>
+        <p class="invite-meta">
+          Convite para <strong>{{ invite.email }}</strong> · válido até
+          {{ invite.expiresAt | date: 'dd/MM/yyyy' }}
+        </p>
+      </div>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Nome da escola</mat-label>
+        <input matInput [formControl]="schoolName" />
+        <mat-icon matPrefix>domain</mat-icon>
+        @if (schoolName.invalid) {
+          <mat-error>Informe o nome da escola</mat-error>
+        }
+      </mat-form-field>
+
+      @switch (step()) {
+        @case ('signed-in') {
+          <p class="invite-text mb-3">Você está conectado como {{ sessionEmail() }}.</p>
+          <button mat-flat-button class="w-100" (click)="acceptSignedIn()" [disabled]="busy()">
+            <mat-icon>check_circle</mat-icon>
+            Aceitar e criar a escola
+          </button>
+        }
+
+        @case ('other-account') {
+          <p class="invite-text mb-3">
+            Você está conectado como <strong>{{ sessionEmail() }}</strong
+            >, mas o convite é para <strong>{{ invite.email }}</strong
+            >. Saia desta conta para continuar.
+          </p>
+          <button mat-flat-button class="w-100" (click)="signOut()">
+            <mat-icon>logout</mat-icon>
+            Sair desta conta
+          </button>
+        }
+
+        @case ('login') {
+          <p class="invite-text mb-3">
+            Já existe uma conta com {{ invite.email }}. Entre com a sua senha para aceitar.
+          </p>
+          <mat-form-field appearance="outline">
+            <mat-label>Senha</mat-label>
+            <input
+              matInput
+              type="password"
+              [formControl]="loginPassword"
+              autocomplete="current-password"
+            />
+            <mat-icon matPrefix>lock</mat-icon>
+          </mat-form-field>
+          <div class="d-flex justify-content-end mb-2">
+            <a routerLink="/auth/forgot-password">Esqueci minha senha</a>
+          </div>
+          <button mat-flat-button class="w-100" (click)="loginAndAccept()" [disabled]="busy()">
+            <mat-icon>login</mat-icon>
+            Entrar e aceitar
+          </button>
+        }
+
+        @case ('sign-up') {
+          <p class="invite-text mb-3">Crie o seu acesso para {{ invite.email }}.</p>
+          <form [formGroup]="signUp" (ngSubmit)="signUpAndAccept()">
+            <mat-form-field appearance="outline">
+              <mat-label>Seu nome</mat-label>
+              <input matInput formControlName="name" autocomplete="name" />
+              <mat-icon matPrefix>person</mat-icon>
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Senha</mat-label>
+              <input
+                matInput
+                type="password"
+                formControlName="password"
+                autocomplete="new-password"
+              />
+              <mat-icon matPrefix>lock</mat-icon>
+              <mat-hint>Mínimo de 8 caracteres</mat-hint>
+              @if (signUp.controls.password.hasError('minlength')) {
+                <mat-error>A senha precisa ter pelo menos 8 caracteres</mat-error>
+              }
+            </mat-form-field>
+            <mat-form-field appearance="outline">
+              <mat-label>Confirme a senha</mat-label>
+              <input
+                matInput
+                type="password"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+              />
+              <mat-icon matPrefix>lock</mat-icon>
+            </mat-form-field>
+            @if (signUp.hasError('passwordMismatch') && signUp.controls.confirmPassword.touched) {
+              <p class="text-danger small mb-2">As senhas não conferem</p>
+            }
+            <button mat-flat-button class="w-100" type="submit" [disabled]="busy()">
+              <mat-icon>check_circle</mat-icon>
+              Criar conta e escola
+            </button>
+          </form>
+        }
+      }
+    }
+  </div>
+</div>

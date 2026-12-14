@@ -1,0 +1,148 @@
+<header class="header">
+  <div class="header-row">
+    <div>
+      <h1 class="title">Comunicados</h1>
+      <p class="subtitle">
+        @if (canManage) {
+          Avisos, circulares, recados e lembretes de cobrança para os responsáveis.
+        } @else {
+          Avisos e recados da escola.
+        }
+      </p>
+    </div>
+    @if (canManage) {
+      <div class="header-actions">
+        <a matButton="outlined" routerLink="new" [queryParams]="{ kind: 'CHARGE_REMINDER' }">
+          <mat-icon>notifications_active</mat-icon>
+          Lembrete de cobrança
+        </a>
+        <a mat-flat-button routerLink="new">
+          <mat-icon>add</mat-icon>
+          Novo comunicado
+        </a>
+      </div>
+    }
+  </div>
+</header>
+
+<main>
+  @if (canManage && hasInbox) {
+    <mat-tab-group mat-stretch-tabs="false" animationDuration="0ms">
+      <mat-tab label="Da escola">
+        <ng-container *ngTemplateOutlet="manage" />
+      </mat-tab>
+      <mat-tab>
+        <ng-template mat-tab-label>
+          Recebidos
+          @if (unreadCount()) {
+            <span class="unread-badge">{{ unreadCount() }}</span>
+          }
+        </ng-template>
+        <ng-container *ngTemplateOutlet="received" />
+      </mat-tab>
+    </mat-tab-group>
+  } @else if (canManage) {
+    <ng-container *ngTemplateOutlet="manage" />
+  } @else {
+    <ng-container *ngTemplateOutlet="received" />
+  }
+</main>
+
+<ng-template #manage>
+  <div class="card mt-2">
+    <div class="card-content pt-3">
+      <div class="filters">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Situação</mat-label>
+          <mat-select [formControl]="status">
+            <mat-option value="all">Todos</mat-option>
+            <mat-option value="DRAFT">Rascunhos</mat-option>
+            <mat-option value="SENT">Enviados</mat-option>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="grow">
+          <mat-label>Título ou texto</mat-label>
+          <input matInput [formControl]="search" />
+        </mat-form-field>
+      </div>
+
+      @if (items(); as list) {
+        @if (!list.length) {
+          <div class="empty">
+            <mat-icon>campaign</mat-icon>
+            <p>Nenhum comunicado com esses filtros.</p>
+          </div>
+        } @else {
+          <ul class="announcement-list">
+            @for (item of list; track item.id) {
+              <li>
+                <a class="row" [routerLink]="item.id">
+                  <span class="what">
+                    <span class="kind">{{ kindLabels[item.kind] }}</span>
+                    <strong>{{ item.title }}</strong>
+                    <small>
+                      {{ audienceLabels[item.audience] }}
+                      @if (item.class) {
+                        · {{ item.class.name }}
+                      }
+                      @if (item.author) {
+                        · por {{ item.author.name }}
+                      }
+                    </small>
+                  </span>
+                  <span class="state">
+                    @if (item.status === 'DRAFT') {
+                      <span class="badge badge-warning">Rascunho</span>
+                      <small>alterado {{ dateTime(item.updatedAt) }}</small>
+                    } @else {
+                      <span class="badge badge-success">Enviado</span>
+                      <small>{{ dateTime(item.sentAt) }}</small>
+                      <small>{{ item.readCount }} de {{ item.recipientsCount }} leram</small>
+                    }
+                  </span>
+                  <mat-icon class="chevron">chevron_right</mat-icon>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+      }
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #received>
+  <div class="mt-2">
+    @if (inbox(); as list) {
+      @if (!list.length) {
+        <div class="card">
+          <div class="card-content">
+            <div class="empty">
+              <mat-icon>mark_email_read</mat-icon>
+              <p>Nenhum comunicado recebido.</p>
+            </div>
+          </div>
+        </div>
+      } @else {
+        <mat-accordion multi>
+          @for (item of list; track item.id) {
+            <mat-expansion-panel (opened)="opened(item)" [class.unread]="!item.readAt">
+              <mat-expansion-panel-header>
+                <mat-panel-title>
+                  @if (!item.readAt) {
+                    <span class="dot" aria-label="Não lido"></span>
+                  }
+                  {{ item.title }}
+                </mat-panel-title>
+                <mat-panel-description>
+                  {{ kindLabels[item.kind] }} · {{ dateTime(item.sentAt) }}
+                </mat-panel-description>
+              </mat-expansion-panel-header>
+              <p class="body">{{ item.body }}</p>
+            </mat-expansion-panel>
+          }
+        </mat-accordion>
+      }
+    }
+  </div>
+</ng-template>

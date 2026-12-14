@@ -1,0 +1,47 @@
+<header class="header">
+  <div class="back-link" routerLink="/shifts">
+    <mat-icon>arrow_back</mat-icon>
+    <span>TURNOS</span>
+  </div>
+  <h1 class="title">{{ id ? 'Editar Turno' : 'Cadastrar Novo Turno' }}</h1>
+  <p class="subtitle">Preencha os dados abaixo para {{ id ? 'editar' : 'criar' }} um turno.</p>
+</header>
+
+<main>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="row">
+      <div class="col-12">
+        <!-- Instituição -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">
+              <mat-icon>account_balance</mat-icon>
+              Dados do Turno
+            </h2>
+          </div>
+          <div class="card-content">
+            <div class="row">
+              <div class="col-12">
+                <mat-form-field appearance="outline">
+                  <mat-label>Nome do Turno</mat-label>
+                  <input matInput formControlName="name" />
+                  @if (form.get('name')?.hasError('required')) {
+                    <mat-error>Nome do Turno é obrigatório</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="d-flex justify-content-end gap-2">
+              <button matButton class="w-20" routerLink="/shifts">Cancelar</button>
+              <button mat-flat-button class="w-20" type="submit" [disabled]="form.invalid">
+                {{ id ? 'Atualizar' : 'Criar' }} Turno
+                <mat-icon>send</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</main>

@@ -1,0 +1,123 @@
+<header class="header">
+  <h1 class="title">Minhas turmas</h1>
+  <p class="subtitle">
+    Turmas em que você é regente e disciplinas que leciona. Clique numa disciplina para lançar notas
+    e frequência.
+  </p>
+</header>
+
+<main>
+  @if (data(); as current) {
+    @if (!current.teacher) {
+      <div class="card">
+        <div class="card-content empty">
+          <mat-icon>person_off</mat-icon>
+          <p>
+            Seu acesso não está ligado a um cadastro de professor ativo nesta escola. Fale com a
+            secretaria.
+          </p>
+        </div>
+      </div>
+    } @else if (!current.classes.length) {
+      <div class="card">
+        <div class="card-content empty">
+          <mat-icon>co_present</mat-icon>
+          <p>
+            Você ainda não está em nenhuma turma. A escola define o regente e os professores de cada
+            disciplina no cadastro das turmas.
+          </p>
+        </div>
+      </div>
+    } @else {
+      <div class="classes">
+        @for (cls of current.classes; track cls.id) {
+          <section class="card class-card">
+            <div class="card-header class-header">
+              <div>
+                <h2 class="card-title">
+                  <mat-icon class="me-2">class</mat-icon>
+                  {{ cls.name }}
+                  @if (cls.isHomeroom) {
+                    <span class="badge badge-success ms-2">Regente</span>
+                  }
+                </h2>
+                <p class="meta">
+                  Ano letivo {{ cls.schoolYear }}
+                  @if (cls.shift) {
+                    · {{ cls.shift.name }}
+                  }
+                  · {{ cls.studentsCount }} {{ cls.studentsCount === 1 ? 'aluno' : 'alunos' }}
+                  @if (!cls.isHomeroom && cls.homeroomTeacher) {
+                    · Regente: {{ cls.homeroomTeacher.name }}
+                  }
+                </p>
+              </div>
+            </div>
+
+            <div class="card-content">
+              @if (!cls.subjects.length) {
+                <p class="hint">Esta turma não tem disciplinas cadastradas.</p>
+              } @else {
+                <div class="subjects">
+                  @for (subject of cls.subjects; track subject.id) {
+                    <a
+                      class="subject"
+                      [class.mine]="subject.mine"
+                      routerLink="/report-cards"
+                      [queryParams]="{ classId: cls.id, subjectId: subject.id }"
+                      matTooltip="Lançar notas e frequência"
+                    >
+                      <mat-icon>grading</mat-icon>
+                      <span class="subject-name">{{ subject.name }}</span>
+                      @if (!subject.mine) {
+                        <span class="subject-teacher">{{
+                          subject.teacher?.name ?? 'Sem professor'
+                        }}</span>
+                      }
+                    </a>
+                  }
+                </div>
+              }
+
+              <div class="d-flex justify-content-end mt-3">
+                <button matButton type="button" (click)="toggleStudents(cls)">
+                  <mat-icon>{{ isExpanded(cls) ? 'expand_less' : 'groups' }}</mat-icon>
+                  {{ isExpanded(cls) ? 'Ocultar alunos' : 'Ver alunos' }}
+                </button>
+              </div>
+
+              @if (isExpanded(cls)) {
+                @if (students()[cls.id]; as list) {
+                  @if (!list.length) {
+                    <p class="hint">Nenhum aluno ativo nesta turma.</p>
+                  } @else {
+                    <ul class="students">
+                      @for (student of list; track student.id) {
+                        <li>
+                          <span>
+                            {{ student.name }}
+                            <span class="hint">{{ student.enrollmentCode }}</span>
+                          </span>
+                          <a
+                            mat-icon-button
+                            [routerLink]="['/report-cards/students', student.id]"
+                            [queryParams]="{ schoolYear: cls.schoolYear }"
+                            matTooltip="Boletim"
+                          >
+                            <mat-icon>description</mat-icon>
+                          </a>
+                        </li>
+                      }
+                    </ul>
+                  }
+                } @else {
+                  <p class="hint">Carregando alunos…</p>
+                }
+              }
+            </div>
+          </section>
+        }
+      </div>
+    }
+  }
+</main>

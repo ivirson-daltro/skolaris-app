@@ -1,0 +1,185 @@
+<header class="header">
+  <div class="header-row">
+    <div>
+      <h1 class="title">Contas a pagar</h1>
+      <p class="subtitle">Despesas com vencimento. Ao pagar, a saída entra no fluxo de caixa.</p>
+    </div>
+    <div class="header-actions">
+      <button matButton="outlined" type="button" (click)="exportCsv()" [disabled]="!data()">
+        <mat-icon>download</mat-icon>
+        Exportar CSV
+      </button>
+      <button mat-flat-button type="button" (click)="open()">
+        <mat-icon>add</mat-icon>
+        Nova conta
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-content pt-4">
+      <div class="filters">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Ano</mat-label>
+          <mat-select [formControl]="year">
+            @for (y of years; track y) {
+              <mat-option [value]="y">{{ y }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Mês do vencimento</mat-label>
+          <mat-select [formControl]="monthNumber">
+            <mat-option [value]="null">Ano inteiro</mat-option>
+            @for (name of monthNames; track name; let i = $index) {
+              <mat-option [value]="i + 1">{{ name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Situação</mat-label>
+          <mat-select [formControl]="status">
+            @for (option of situationOptions; track option.value) {
+              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="grow">
+          <mat-label>Descrição ou fornecedor</mat-label>
+          <mat-icon matPrefix>search</mat-icon>
+          <input matInput [formControl]="search" />
+        </mat-form-field>
+      </div>
+    </div>
+  </div>
+
+  @if (data(); as current) {
+    <app-bill-summary
+      [summary]="current.summary"
+      [selected]="status.value"
+      one="conta"
+      many="contas"
+      (pick)="status.setValue($event)"
+    />
+
+    <div class="card">
+      <div class="card-content pt-2">
+        @if (!current.items.length) {
+          <div class="empty">
+            <mat-icon>request_quote</mat-icon>
+            <p>Nenhuma conta com esses filtros.</p>
+          </div>
+        } @else {
+          <div class="table-wrapper">
+            <table class="app-table table-striped data-table">
+              <thead>
+                <tr>
+                  <th>Vencimento</th>
+                  <th>Descrição</th>
+                  <th>Categoria</th>
+                  <th class="num">Valor</th>
+                  <th>Situação</th>
+                  <th>Pagamento</th>
+                  <th class="actions"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (payable of current.items; track payable.id) {
+                  <tr>
+                    <td>{{ date(payable.dueDate) }}</td>
+                    <td>
+                      <span class="main">{{ payable.description }}</span>
+                      @if (payable.supplier) {
+                        <span class="muted">{{ payable.supplier }}</span>
+                      }
+                    </td>
+                    <td>{{ payable.category ?? '—' }}</td>
+                    <td class="num">{{ money(payable.amount) }}</td>
+                    <td>
+                      <span class="badge" [class]="badges[payable.situation]">
+                        {{ labels[payable.situation] }}
+                      </span>
+                    </td>
+                    <td>
+                      @if (payable.status === 'PAID') {
+                        {{ date(payable.paymentDate) }}
+                        <span class="muted">
+                          {{ money(payable.paidAmount) }}
+                          @if (payable.paymentMethod) {
+                            · {{ methodLabels[payable.paymentMethod] }}
+                          }
+                        </span>
+                      } @else {
+                        —
+                      }
+                    </td>
+                    <td class="actions">
+                      @if (payable.status === 'PENDING') {
+                        <button
+                          mat-icon-button
+                          type="button"
+                          (click)="pay(payable)"
+                          matTooltip="Pagar"
+                        >
+                          <mat-icon class="text-success">paid</mat-icon>
+                        </button>
+                      }
+                      <button
+                        mat-icon-button
+                        type="button"
+                        [matMenuTriggerFor]="menu"
+                        aria-label="Mais ações"
+                      >
+                        <mat-icon>more_vert</mat-icon>
+                      </button>
+                      <mat-menu #menu="matMenu" xPosition="before">
+                        @switch (payable.status) {
+                          @case ('PENDING') {
+                            <button mat-menu-item (click)="pay(payable)">
+                              <mat-icon>paid</mat-icon>
+                              Pagar
+                            </button>
+                            <button mat-menu-item (click)="open(payable)">
+                              <mat-icon>edit</mat-icon>
+                              Alterar
+                            </button>
+                            <button mat-menu-item (click)="cancel(payable)">
+                              <mat-icon class="text-danger">block</mat-icon>
+                              Cancelar
+                            </button>
+                          }
+                          @case ('PAID') {
+                            <button mat-menu-item (click)="undo(payable)">
+                              <mat-icon>undo</mat-icon>
+                              Desfazer pagamento
+                            </button>
+                          }
+                          @case ('CANCELED') {
+                            <button mat-menu-item (click)="reactivate(payable)">
+                              <mat-icon>restore</mat-icon>
+                              Reativar
+                            </button>
+                          }
+                        }
+                        <a
+                          mat-menu-item
+                          routerLink="/audit"
+                          [queryParams]="{ tableName: 'payables', recordId: payable.id }"
+                        >
+                          <mat-icon>history</mat-icon>
+                          Histórico
+                        </a>
+                      </mat-menu>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </div>
+    </div>
+  }
+</main>

@@ -1,0 +1,125 @@
+<header class="header">
+  <div class="row">
+    <div class="col-12 col-md-6">
+      <h1 class="title">Responsáveis</h1>
+      <p class="subtitle">Pais e responsáveis pelos alunos, e o acesso deles ao sistema.</p>
+    </div>
+    <div class="col-12 col-md-6 d-flex align-items-center justify-content-end">
+      <button mat-flat-button [routerLink]="['/guardians/create']">
+        <mat-icon>add</mat-icon>
+        Novo responsável
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <mat-icon fontIcon="family_restroom" class="me-2"></mat-icon> Responsáveis
+          </h2>
+        </div>
+        <div class="card-content pt-4">
+          <div class="row filters">
+            <div class="col-12 col-md-9">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Buscar</mat-label>
+                <mat-icon matPrefix>search</mat-icon>
+                <input matInput [formControl]="search" placeholder="Nome, email ou CPF" />
+              </mat-form-field>
+            </div>
+            <div class="col-12 col-md-3">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Situação</mat-label>
+                <mat-select [formControl]="status">
+                  @for (option of statusOptions; track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <table mat-table [dataSource]="dataSource" class="app-table table-striped">
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>Nome</th>
+              <td mat-cell *matCellDef="let row">{{ row.name }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="contact">
+              <th mat-header-cell *matHeaderCellDef>Contato</th>
+              <td mat-cell *matCellDef="let row">{{ contact(row) }}</td>
+            </ng-container>
+
+            <ng-container matColumnDef="students">
+              <th mat-header-cell *matHeaderCellDef>Alunos</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.students.length) {
+                  {{ studentNames(row) }}
+                } @else {
+                  <span class="badge badge-warning">Sem aluno</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="access">
+              <th mat-header-cell *matHeaderCellDef>Acesso</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.userId) {
+                  <span class="badge badge-success">Com acesso</span>
+                } @else {
+                  <span class="badge badge-info">Sem acesso</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Situação</th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.active) {
+                  <span class="badge badge-success">Ativo</span>
+                } @else {
+                  <span class="badge badge-danger">Inativo</span>
+                }
+              </td>
+            </ng-container>
+
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Ações</th>
+              <td mat-cell *matCellDef="let row">
+                <button
+                  mat-icon-button
+                  [routerLink]="['/guardians', row.id, 'edit']"
+                  matTooltip="Editar e gerenciar acesso"
+                >
+                  <mat-icon>edit</mat-icon>
+                </button>
+                <button
+                  mat-icon-button
+                  (click)="toggleActive(row)"
+                  [matTooltip]="row.active ? 'Desativar' : 'Ativar'"
+                >
+                  <mat-icon [class]="row.active ? 'text-danger' : 'text-success'">
+                    {{ row.active ? 'cancel' : 'check_circle' }}
+                  </mat-icon>
+                </button>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                Nenhum responsável encontrado.
+              </td>
+            </tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>

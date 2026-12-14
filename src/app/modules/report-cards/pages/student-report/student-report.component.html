@@ -1,0 +1,34 @@
+<div class="actions no-print">
+  <button matButton type="button" (click)="back()">
+    <mat-icon>arrow_back</mat-icon>
+    Voltar
+  </button>
+  @if (report(); as current) {
+    <div class="d-flex align-items-center gap-2">
+      @if (current.availableYears.length > 1) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="year-field">
+          <mat-label>Ano letivo</mat-label>
+          <mat-select [formControl]="yearControl">
+            @for (year of current.availableYears; track year) {
+              <mat-option [value]="year">{{ year }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+      <button mat-flat-button type="button" (click)="print()">
+        <mat-icon>print</mat-icon>
+        Imprimir / salvar PDF
+      </button>
+    </div>
+  }
+</div>
+
+@if (report(); as current) {
+  <app-report-card-view [report]="current" />
+} @else if (failed()) {
+  <div class="card">
+    <div class="card-content">
+      <p class="empty-text">Não foi possível carregar o boletim.</p>
+    </div>
+  </div>
+}

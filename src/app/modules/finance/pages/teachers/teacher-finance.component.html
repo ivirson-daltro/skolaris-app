@@ -1,0 +1,293 @@
+<header class="header">
+  <div class="header-row">
+    <div>
+      <h1 class="title">Professores</h1>
+      <p class="subtitle">Contrato de cada professor e os pagamentos feitos a ele.</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-header section-title">
+      <h2 class="card-title"><mat-icon class="me-2">badge</mat-icon> Contratos</h2>
+    </div>
+    <div class="card-content pt-2">
+      @if (teachers(); as list) {
+        @if (!list.length) {
+          <div class="empty">
+            <mat-icon>school</mat-icon>
+            <p>Nenhum professor ativo. Cadastre os professores em Cadastros → Professores.</p>
+          </div>
+        } @else {
+          <div class="table-wrapper">
+            <table class="app-table table-striped data-table">
+              <thead>
+                <tr>
+                  <th>Professor</th>
+                  <th>Contrato</th>
+                  <th class="num">Valor mensal</th>
+                  <th>Pagamento</th>
+                  <th class="num">Em aberto</th>
+                  <th class="actions"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (teacher of list; track teacher.id) {
+                  <tr>
+                    <td>
+                      <span class="main">{{ teacher.name }}</span>
+                      @if (!teacher.active) {
+                        <span class="badge badge-warning">Inativo</span>
+                      }
+                    </td>
+                    @if (teacher.contract; as c) {
+                      <td>
+                        <span class="main">{{ typeLabels[c.type] }}</span>
+                        <span class="muted">
+                          desde {{ date(c.hireDate) }}
+                          @if (c.endDate) {
+                            · até {{ date(c.endDate) }}
+                          }
+                        </span>
+                      </td>
+                      <td class="num">{{ money(c.baseSalary) }}</td>
+                      <td>
+                        {{ c.paymentMethod ? methodLabels[c.paymentMethod] : '—' }}
+                        <span class="muted">dia {{ c.paymentDay ?? 5 }} do mês seguinte</span>
+                      </td>
+                    } @else {
+                      <td colspan="3" class="no-contract">Sem contrato ativo</td>
+                    }
+                    <td class="num">
+                      {{ teacher.openCount ? money(teacher.openAmount) : '—' }}
+                      @if (teacher.lateCount) {
+                        <span class="late-count">{{ teacher.lateCount }} atrasado(s)</span>
+                      }
+                    </td>
+                    <td class="actions">
+                      @if (!teacher.contract) {
+                        <button matButton type="button" (click)="editContract(teacher)">
+                          <mat-icon>add</mat-icon>
+                          Contrato
+                        </button>
+                      }
+                      <button
+                        mat-icon-button
+                        type="button"
+                        [matMenuTriggerFor]="menu"
+                        aria-label="Mais ações"
+                      >
+                        <mat-icon>more_vert</mat-icon>
+                      </button>
+                      <mat-menu #menu="matMenu" xPosition="before">
+                        @if (teacher.contract) {
+                          <button mat-menu-item (click)="editContract(teacher)">
+                            <mat-icon>edit</mat-icon>
+                            Alterar contrato
+                          </button>
+                          <button mat-menu-item (click)="endContract(teacher)">
+                            <mat-icon class="text-danger">event_busy</mat-icon>
+                            Encerrar contrato
+                          </button>
+                        } @else {
+                          <button mat-menu-item (click)="editContract(teacher)">
+                            <mat-icon>add</mat-icon>
+                            Novo contrato
+                          </button>
+                        }
+                        <button mat-menu-item (click)="history(teacher)">
+                          <mat-icon>history</mat-icon>
+                          Todos os contratos
+                        </button>
+                      </mat-menu>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </div>
+  </div>
+
+  <div class="card mt-3">
+    <div class="card-header section-title">
+      <h2 class="card-title"><mat-icon class="me-2">payments</mat-icon> Pagamentos</h2>
+      <div class="section-actions">
+        <button matButton="outlined" type="button" (click)="editPayment()">
+          <mat-icon>add</mat-icon>
+          Pagamento avulso
+        </button>
+        <button mat-flat-button type="button" (click)="generate()">
+          <mat-icon>playlist_add</mat-icon>
+          Gerar pagamentos do mês
+        </button>
+      </div>
+    </div>
+    <div class="card-content pt-3">
+      <div class="filters">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Ano</mat-label>
+          <mat-select [formControl]="year">
+            @for (y of years; track y) {
+              <mat-option [value]="y">{{ y }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Mês trabalhado</mat-label>
+          <mat-select [formControl]="monthNumber">
+            <mat-option [value]="null">Ano inteiro</mat-option>
+            @for (name of monthNames; track name; let i = $index) {
+              <mat-option [value]="i + 1">{{ name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Situação</mat-label>
+          <mat-select [formControl]="status">
+            @for (option of situationOptions; track option.value) {
+              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Professor</mat-label>
+          <mat-select [formControl]="teacherId">
+            <mat-option [value]="null">Todos</mat-option>
+            @for (t of teachers() ?? []; track t.id) {
+              <mat-option [value]="t.id">{{ t.name }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      @if (payments(); as current) {
+        <app-bill-summary
+          [summary]="current.summary"
+          [selected]="status.value"
+          one="pagamento"
+          many="pagamentos"
+          [labels]="labels"
+          (pick)="status.setValue($event)"
+        />
+
+        @if (!current.items.length) {
+          <div class="empty">
+            <mat-icon>payments</mat-icon>
+            <p>Nenhum pagamento com esses filtros.</p>
+          </div>
+        } @else {
+          <div class="table-wrapper">
+            <table class="app-table table-striped data-table">
+              <thead>
+                <tr>
+                  <th>Professor</th>
+                  <th>Referência</th>
+                  <th>Vencimento</th>
+                  <th class="num">Valor</th>
+                  <th>Situação</th>
+                  <th>Pagamento</th>
+                  <th class="actions"></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (payment of current.items; track payment.id) {
+                  <tr>
+                    <td>
+                      <span class="main">{{ payment.teacher.name }}</span>
+                      @if (payment.description) {
+                        <span class="muted">{{ payment.description }}</span>
+                      }
+                    </td>
+                    <td>{{ month(payment.referenceMonth) }}</td>
+                    <td>{{ date(payment.dueDate) }}</td>
+                    <td class="num">{{ money(payment.amount) }}</td>
+                    <td>
+                      <span class="badge" [class]="badges[payment.situation]">
+                        {{ labels[payment.situation] }}
+                      </span>
+                    </td>
+                    <td>
+                      @if (payment.status === 'PAID') {
+                        {{ date(payment.paymentDate) }}
+                        <span class="muted">
+                          {{ money(payment.paidAmount) }}
+                          @if (payment.paymentMethod) {
+                            · {{ methodLabels[payment.paymentMethod] }}
+                          }
+                        </span>
+                      } @else {
+                        —
+                      }
+                    </td>
+                    <td class="actions">
+                      @if (payment.status === 'PENDING') {
+                        <button
+                          mat-icon-button
+                          type="button"
+                          (click)="pay(payment)"
+                          matTooltip="Pagar"
+                        >
+                          <mat-icon class="text-success">paid</mat-icon>
+                        </button>
+                      }
+                      <button
+                        mat-icon-button
+                        type="button"
+                        [matMenuTriggerFor]="menu"
+                        aria-label="Mais ações"
+                      >
+                        <mat-icon>more_vert</mat-icon>
+                      </button>
+                      <mat-menu #menu="matMenu" xPosition="before">
+                        @switch (payment.status) {
+                          @case ('PENDING') {
+                            <button mat-menu-item (click)="pay(payment)">
+                              <mat-icon>paid</mat-icon>
+                              Pagar
+                            </button>
+                            <button mat-menu-item (click)="editPayment(payment)">
+                              <mat-icon>edit</mat-icon>
+                              Alterar
+                            </button>
+                            <button mat-menu-item (click)="cancel(payment)">
+                              <mat-icon class="text-danger">block</mat-icon>
+                              Cancelar
+                            </button>
+                          }
+                          @case ('PAID') {
+                            <button mat-menu-item (click)="undo(payment)">
+                              <mat-icon>undo</mat-icon>
+                              Desfazer pagamento
+                            </button>
+                          }
+                          @case ('CANCELED') {
+                            <button mat-menu-item (click)="reactivate(payment)">
+                              <mat-icon>restore</mat-icon>
+                              Reativar
+                            </button>
+                          }
+                        }
+                        <a
+                          mat-menu-item
+                          routerLink="/audit"
+                          [queryParams]="{ tableName: 'teachers_payments', recordId: payment.id }"
+                        >
+                          <mat-icon>history</mat-icon>
+                          Histórico
+                        </a>
+                      </mat-menu>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      }
+    </div>
+  </div>
+</main>

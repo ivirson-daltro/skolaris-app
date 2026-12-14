@@ -1,0 +1,225 @@
+<header class="header">
+  <div class="header-row">
+    <div>
+      <h1 class="title">Olá{{ firstName ? ', ' + firstName : '' }}!</h1>
+      <p class="subtitle">{{ todayLabel() }}</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  @if (data(); as d) {
+    @if (banner(); as b) {
+      <a class="banner" [class]="'banner banner-' + b.tone" routerLink="/settings">
+        <mat-icon>{{ b.icon }}</mat-icon>
+        <span>{{ b.text }}</span>
+        <span class="banner-link">Ver assinatura</span>
+      </a>
+    }
+
+    @if (d.overview; as o) {
+      <section class="tiles">
+        <a class="tile" routerLink="/students">
+          <mat-icon>groups</mat-icon>
+          <span class="value">{{ o.students }}</span>
+          <span class="label">Alunos ativos</span>
+        </a>
+        <a class="tile" routerLink="/classes">
+          <mat-icon>class</mat-icon>
+          <span class="value">{{ o.classes }}</span>
+          <span class="label">Turmas de {{ o.schoolYear }}</span>
+        </a>
+        <a class="tile" routerLink="/teachers">
+          <mat-icon>school</mat-icon>
+          <span class="value">{{ o.teachers }}</span>
+          <span class="label">Professores ativos</span>
+        </a>
+        <a class="tile" routerLink="/guardians" [class.attention]="o.guardiansWithoutLogin > 0">
+          <mat-icon>no_accounts</mat-icon>
+          <span class="value">{{ o.guardiansWithoutLogin }}</span>
+          <span class="label">Responsáveis sem acesso ao sistema</span>
+        </a>
+      </section>
+    }
+
+    @if (d.finance; as f) {
+      <section class="block">
+        <h2 class="block-title">
+          <mat-icon>attach_money</mat-icon> Financeiro · {{ month(f.month) }}
+        </h2>
+        <div class="tiles">
+          <a class="tile" routerLink="/finance">
+            <span class="label">Entradas no mês</span>
+            <span class="value income">{{ money(f.income) }}</span>
+          </a>
+          <a class="tile" routerLink="/finance">
+            <span class="label">Saídas no mês</span>
+            <span class="value expense">{{ money(f.expense) }}</span>
+          </a>
+          <a class="tile" routerLink="/finance">
+            <span class="label">Saldo do caixa hoje</span>
+            <span class="value" [class.expense]="f.balance < 0">{{ money(f.balance) }}</span>
+          </a>
+          <a class="tile" routerLink="/tuition" [class.attention]="f.tuition.late.count > 0">
+            <span class="label">Mensalidades atrasadas</span>
+            <span class="value">{{ money(f.tuition.late.amount) }}</span>
+            <span class="hint">
+              {{ f.tuition.late.count }} atrasada(s) · {{ f.tuition.open.count }} em aberto ({{
+                money(f.tuition.open.amount)
+              }})
+            </span>
+          </a>
+        </div>
+        <div class="tiles two">
+          <a class="tile row" routerLink="/finance/payables">
+            <mat-icon>request_quote</mat-icon>
+            <span class="grow">
+              <span class="label">Contas a pagar</span>
+              <span class="hint">
+                Próximos 7 dias: {{ f.payables.upcoming.count }} ({{
+                  money(f.payables.upcoming.amount)
+                }})
+              </span>
+            </span>
+            @if (f.payables.late.count) {
+              <span class="badge badge-danger">{{ f.payables.late.count }} atrasada(s)</span>
+            }
+          </a>
+          <a class="tile row" routerLink="/finance/teachers">
+            <mat-icon>badge</mat-icon>
+            <span class="grow">
+              <span class="label">Pagamentos de professores</span>
+              <span class="hint">
+                Próximos 7 dias: {{ f.teacherPayments.upcoming.count }} ({{
+                  money(f.teacherPayments.upcoming.amount)
+                }})
+              </span>
+            </span>
+            @if (f.teacherPayments.late.count) {
+              <span class="badge badge-danger">{{ f.teacherPayments.late.count }} atrasado(s)</span>
+            }
+          </a>
+        </div>
+      </section>
+    }
+
+    <div class="columns">
+      @if (d.myChildren; as children) {
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title"><mat-icon class="me-2">child_care</mat-icon> Meus filhos</h2>
+          </div>
+          <div class="card-content pt-2">
+            @for (child of children; track child.id) {
+              <a class="list-row" [routerLink]="['/my-children', child.id]">
+                <span class="grow">
+                  <strong>{{ child.name }}</strong>
+                  <small>{{ child.class ? child.class.name : 'Sem turma' }}</small>
+                </span>
+                @if (child.tuition.lateCount) {
+                  <span class="badge badge-danger">{{ child.tuition.lateCount }} atrasada(s)</span>
+                } @else if (child.tuition.openCount) {
+                  <span class="badge badge-info">{{ child.tuition.openCount }} em aberto</span>
+                } @else {
+                  <span class="badge badge-success">Em dia</span>
+                }
+              </a>
+            } @empty {
+              <p class="muted">Nenhum aluno ligado ao seu cadastro.</p>
+            }
+          </div>
+        </section>
+      }
+
+      @if (d.myClasses; as classes) {
+        <section class="card">
+          <div class="card-header">
+            <h2 class="card-title"><mat-icon class="me-2">co_present</mat-icon> Minhas turmas</h2>
+          </div>
+          <div class="card-content pt-2">
+            @for (c of classes; track c.id) {
+              <a class="list-row" routerLink="/report-cards" [queryParams]="{ classId: c.id }">
+                <span class="grow">
+                  <strong>{{ c.name }}</strong>
+                  <small>{{ c.studentsCount }} aluno(s) · {{ c.schoolYear }}</small>
+                </span>
+                @if (c.isHomeroom) {
+                  <span class="badge badge-info">Regente</span>
+                }
+                <mat-icon class="chevron">grading</mat-icon>
+              </a>
+            } @empty {
+              <p class="muted">Nenhuma turma atribuída a você.</p>
+            }
+          </div>
+        </section>
+      }
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title"><mat-icon class="me-2">event</mat-icon> Próximos eventos</h2>
+        </div>
+        <div class="card-content pt-2">
+          @for (event of d.events; track event.id) {
+            <a class="list-row" routerLink="/events">
+              <span class="day">{{ eventDay(event) }}</span>
+              <span class="grow">
+                <strong>{{ event.title }}</strong>
+                <small>
+                  {{ time(event) || 'dia inteiro' }} ·
+                  {{ event.class ? 'Turma ' + event.class.name : 'Escola inteira' }}
+                </small>
+              </span>
+            </a>
+          } @empty {
+            <p class="muted">Nenhum evento nos próximos 90 dias.</p>
+          }
+          <a matButton routerLink="/events" class="mt-1">Ver calendário</a>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">
+            <mat-icon class="me-2">campaign</mat-icon> Comunicados
+            @if (d.announcements.unread) {
+              <span class="badge badge-info ms-2">{{ d.announcements.unread }} não lido(s)</span>
+            }
+          </h2>
+        </div>
+        <div class="card-content pt-2">
+          @if (d.announcements.lastSent; as s) {
+            <a class="list-row" [routerLink]="['/announcements', s.id]">
+              <span class="grow">
+                <small>Último envio · {{ dateTime(s.sentAt) }}</small>
+                <strong>{{ s.title }}</strong>
+              </span>
+              <span class="muted">{{ s.readCount }} de {{ s.recipientsCount }} leram</span>
+            </a>
+          }
+          @if (d.announcements.drafts) {
+            <a class="list-row" routerLink="/announcements">
+              <span class="grow">
+                <strong>{{ d.announcements.drafts }} rascunho(s) não enviado(s)</strong>
+              </span>
+            </a>
+          }
+          @for (item of d.announcements.latest; track item.id) {
+            <a class="list-row" routerLink="/announcements" [class.unread]="!item.readAt">
+              <span class="grow">
+                <small>{{ kindLabels[item.kind] }} · {{ dateTime(item.sentAt) }}</small>
+                <strong>{{ item.title }}</strong>
+              </span>
+            </a>
+          }
+          @if (
+            !d.announcements.latest.length && !d.announcements.lastSent && !d.announcements.drafts
+          ) {
+            <p class="muted">Nenhum comunicado ainda.</p>
+          }
+          <a matButton routerLink="/announcements" class="mt-1">Ver comunicados</a>
+        </div>
+      </section>
+    </div>
+  }
+</main>

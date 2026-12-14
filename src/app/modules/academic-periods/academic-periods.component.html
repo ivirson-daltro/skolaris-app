@@ -1,0 +1,141 @@
+<header class="header">
+  <h1 class="title">Períodos de avaliação</h1>
+  <p class="subtitle">
+    Bimestres, trimestres ou semestres de cada ano letivo. Toda nota é lançada em um período.
+  </p>
+</header>
+
+<main>
+  <div class="card">
+    <div class="card-header toolbar">
+      <h2 class="card-title"><mat-icon class="me-2">date_range</mat-icon> Ano letivo</h2>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic" class="year-field">
+        <mat-label>Ano</mat-label>
+        <mat-select [formControl]="yearControl">
+          @for (year of years(); track year) {
+            <mat-option [value]="year">{{ year }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <div class="card-content pt-4">
+      @if (!periods().length) {
+        <div class="empty">
+          <mat-icon>event_busy</mat-icon>
+          <p>Nenhum período cadastrado em {{ year() }}.</p>
+          @if (canManage) {
+            <div class="generate">
+              <mat-form-field appearance="outline" subscriptSizing="dynamic">
+                <mat-label>Dividir o ano em</mat-label>
+                <mat-select [formControl]="presetControl">
+                  @for (preset of presets; track preset.count) {
+                    <mat-option [value]="preset.count">{{ preset.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+              <button mat-flat-button type="button" (click)="generate()">
+                <mat-icon>auto_awesome</mat-icon>
+                Gerar períodos
+              </button>
+            </div>
+            <p class="hint">Depois você pode ajustar nomes e datas, ou cadastrar um por um.</p>
+          } @else {
+            <p class="hint">O administrador da escola cadastra os períodos.</p>
+          }
+        </div>
+      } @else {
+        <table class="app-table table-striped periods-table">
+          <thead>
+            <tr>
+              <th>Ordem</th>
+              <th>Nome</th>
+              <th>Início</th>
+              <th>Fim</th>
+              @if (canManage) {
+                <th class="actions">Ações</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (period of periods(); track period.id) {
+              <tr>
+                <td>{{ period.position }}</td>
+                <td>{{ period.name }}</td>
+                <td>{{ period.startDate ? (period.startDate | date: 'dd/MM/yyyy') : '—' }}</td>
+                <td>{{ period.endDate ? (period.endDate | date: 'dd/MM/yyyy') : '—' }}</td>
+                @if (canManage) {
+                  <td class="actions">
+                    <button mat-icon-button (click)="edit(period)" matTooltip="Editar">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-icon-button (click)="remove(period)" matTooltip="Excluir">
+                      <mat-icon class="text-danger">delete</mat-icon>
+                    </button>
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      @if (canManage && !showForm()) {
+        <div class="d-flex justify-content-end mt-3">
+          <button matButton type="button" (click)="openNew()">
+            <mat-icon>add</mat-icon>
+            Novo período em {{ year() }}
+          </button>
+        </div>
+      }
+    </div>
+  </div>
+
+  @if (showForm()) {
+    <form class="card" [formGroup]="form" (ngSubmit)="save()">
+      <div class="card-header">
+        <h2 class="card-title">
+          <mat-icon>{{ editing() ? 'edit' : 'add' }}</mat-icon>
+          {{ editing() ? 'Editar ' + editing()!.name : 'Novo período em ' + year() }}
+        </h2>
+      </div>
+      <div class="card-content">
+        <div class="row">
+          <div class="col-12 col-md-5">
+            <mat-form-field appearance="outline">
+              <mat-label>Nome</mat-label>
+              <input matInput formControlName="name" placeholder="Ex.: 1º Bimestre" />
+              @if (form.controls.name.hasError('required')) {
+                <mat-error>Nome é obrigatório</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-1">
+            <mat-form-field appearance="outline">
+              <mat-label>Ordem</mat-label>
+              <input matInput type="number" min="0" formControlName="position" />
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-3">
+            <mat-form-field appearance="outline">
+              <mat-label>Início</mat-label>
+              <input matInput type="date" formControlName="startDate" />
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-3">
+            <mat-form-field appearance="outline">
+              <mat-label>Fim</mat-label>
+              <input matInput type="date" formControlName="endDate" />
+            </mat-form-field>
+          </div>
+        </div>
+        <div class="d-flex justify-content-end gap-2">
+          <button matButton type="button" (click)="closeForm()">Cancelar</button>
+          <button mat-flat-button type="submit" [disabled]="form.invalid">
+            {{ editing() ? 'Salvar' : 'Criar período' }}
+          </button>
+        </div>
+      </div>
+    </form>
+  }
+</main>

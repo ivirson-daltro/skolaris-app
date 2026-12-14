@@ -1,0 +1,76 @@
+<header class="header">
+  <div class="back-link" routerLink="/admin/schools">
+    <mat-icon>arrow_back</mat-icon>
+    <span>ESCOLAS</span>
+  </div>
+  <h1 class="title">{{ school()?.name ?? 'Escola' }}</h1>
+  @if (school(); as s) {
+    <p class="subtitle">
+      {{ planLabels[s.plan] ?? s.plan }} ·
+      {{ subscriptionLabels[s.subscriptionStatus] ?? s.subscriptionStatus }} ·
+      {{ s.studentsCount }} aluno(s) · {{ s.usersCount }} usuário(s) · desde
+      {{ s.createdAt | date: 'dd/MM/yyyy' }}
+    </p>
+  }
+</header>
+
+<main>
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title"><mat-icon>domain</mat-icon> Dados da escola</h2>
+      </div>
+      <div class="card-content">
+        <div class="row">
+          <div class="col-12 col-md-8">
+            <mat-form-field appearance="outline">
+              <mat-label>Nome</mat-label>
+              <input matInput formControlName="name" />
+              @if (form.controls.name.invalid) {
+                <mat-error>Informe o nome da escola</mat-error>
+              }
+            </mat-form-field>
+          </div>
+          <div class="col-12 col-md-4">
+            <mat-form-field appearance="outline">
+              <mat-label>Cor principal</mat-label>
+              <input matInput formControlName="primaryColor" placeholder="#00005c" />
+              <input
+                matSuffix
+                type="color"
+                class="color-picker"
+                [value]="form.controls.primaryColor.value"
+                (input)="form.controls.primaryColor.setValue($any($event.target).value)"
+              />
+              @if (form.controls.primaryColor.invalid) {
+                <mat-error>Use o formato #RRGGBB</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+
+        @if (school()?.admins?.length) {
+          <h3 class="h6 mt-2">Administração</h3>
+          <ul class="mb-0">
+            @for (admin of school()!.admins; track admin.email) {
+              <li>
+                {{ admin.name }} — {{ admin.email }}
+                @if (!admin.active) {
+                  <span class="badge badge-danger ms-1">Desativado</span>
+                }
+              </li>
+            }
+          </ul>
+        }
+
+        <div class="d-flex justify-content-end gap-2 mt-3">
+          <a matButton class="w-20" routerLink="/admin/schools">Cancelar</a>
+          <button mat-flat-button class="w-20" type="submit">
+            Salvar
+            <mat-icon>send</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+  </form>
+</main>

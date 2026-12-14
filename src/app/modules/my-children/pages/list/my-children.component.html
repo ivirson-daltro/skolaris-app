@@ -1,0 +1,98 @@
+<header class="header">
+  <h1 class="title">Meus filhos</h1>
+  <p class="subtitle">Boletim, frequência e mensalidades dos alunos vinculados a você.</p>
+</header>
+
+<main>
+  @if (children(); as list) {
+    @if (!list.length) {
+      <div class="card">
+        <div class="card-content empty">
+          <mat-icon>child_care</mat-icon>
+          <p>
+            Nenhum aluno vinculado ao seu acesso. Se algo estiver errado, fale com a secretaria da
+            escola.
+          </p>
+        </div>
+      </div>
+    } @else {
+      <div class="children">
+        @for (child of list; track child.id) {
+          <section class="card child-card" [class.inactive]="!child.active">
+            <div class="card-content">
+              <div class="child-head">
+                <div class="avatar">{{ child.name.charAt(0) }}</div>
+                <div>
+                  <h2 class="name">
+                    {{ child.name }}
+                    @if (!child.active) {
+                      <span class="badge badge-warning ms-1">Inativo</span>
+                    }
+                  </h2>
+                  <p class="meta">
+                    Matrícula {{ child.enrollmentCode }}
+                    @if (child.relationship) {
+                      · {{ child.relationship }}
+                    }
+                  </p>
+                </div>
+              </div>
+
+              <dl class="facts">
+                <div>
+                  <dt>Turma</dt>
+                  <dd>
+                    @if (child.class) {
+                      {{ child.class.name }} ({{ child.class.schoolYear }})
+                    } @else {
+                      —
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>Turno</dt>
+                  <dd>{{ child.class?.shift?.name ?? '—' }}</dd>
+                </div>
+                <div>
+                  <dt>Professor(a) regente</dt>
+                  <dd>{{ child.class?.homeroomTeacher?.name ?? '—' }}</dd>
+                </div>
+              </dl>
+
+              <div class="tuition" [class.late]="child.tuition.lateCount">
+                <mat-icon>{{ child.tuition.lateCount ? 'warning' : 'receipt_long' }}</mat-icon>
+                @if (!child.tuition.openCount) {
+                  Nenhuma mensalidade em aberto.
+                } @else {
+                  {{ child.tuition.openCount }}
+                  {{ child.tuition.openCount === 1 ? 'mensalidade' : 'mensalidades' }} em aberto ({{
+                    money(child.tuition.openAmount)
+                  }})
+                  @if (child.tuition.lateCount) {
+                    · {{ child.tuition.lateCount }}
+                    {{ child.tuition.lateCount === 1 ? 'atrasada' : 'atrasadas' }}
+                  }
+                }
+              </div>
+
+              <div class="links">
+                <a matButton="outlined" [routerLink]="[child.id]">
+                  <mat-icon>description</mat-icon>
+                  Boletim
+                </a>
+                <a
+                  matButton="outlined"
+                  [routerLink]="[child.id]"
+                  [queryParams]="{ tab: 'tuition' }"
+                >
+                  <mat-icon>receipt_long</mat-icon>
+                  Mensalidades
+                </a>
+              </div>
+            </div>
+          </section>
+        }
+      </div>
+    }
+  }
+</main>
