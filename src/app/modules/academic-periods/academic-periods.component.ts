@@ -140,6 +140,7 @@ export class AcademicPeriodsComponent implements OnInit {
       this.form.markAllAsTouched();
       return;
     }
+    
     const value = this.form.getRawValue();
     if (value.startDate && value.endDate && value.startDate > value.endDate) {
       this.toastService.error('A data final deve ser depois da inicial');
