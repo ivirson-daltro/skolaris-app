@@ -30,7 +30,7 @@ export class ThemeService {
 
     if (
       typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches
+      window.matchMedia?.('(prefers-color-scheme: dark)').matches
     ) {
       return 'dark';
     }

@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ConfirmModalComponent } from './confirm-modal.component';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+
+import { ConfirmModalComponent, ConfirmModalData } from './confirm-modal.component';
 
 describe('ConfirmModalComponent', () => {
   let component: ConfirmModalComponent;
@@ -9,6 +11,10 @@ describe('ConfirmModalComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ConfirmModalComponent],
+      providers: [
+        { provide: MatDialogRef, useValue: { close: vi.fn() } },
+        { provide: MAT_DIALOG_DATA, useValue: { title: 'Confirmar?' } satisfies ConfirmModalData },
+      ],
     }).compileComponents();
 
     fixture = TestBed.createComponent(ConfirmModalComponent);
