@@ -37,7 +37,10 @@ jobs:
           echo "::add-mask::$clean"
           echo "FTP_HOST=$clean" >> "$GITHUB_ENV"
 
-          if ! getent hosts "$clean" > /dev/null; then
+          # IP não passa pelo DNS (getent com IP faria busca reversa, que costuma não existir).
+          if [[ "$clean" =~ ^[0-9]+(\.[0-9]+){3}$ ]]; then
+            echo "FTP_SERVER é um IP; pulando a checagem de DNS."
+          elif ! getent ahosts "$clean" > /dev/null; then
             echo "::error::O host de FTP_SERVER não existe no DNS. Use o 'Host FTP' ou o 'IP FTP' do hPanel (Arquivos → Contas FTP)."
             exit 1
           fi
